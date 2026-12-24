@@ -1,14 +1,16 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn-svelte/tailwind.css";
-@import "@fontsource-variable/inter";
-@import "@starter/tokens/web.css";
+@import "@fontsource-variable/figtree";
+@import "@fontsource-variable/instrument-sans";
+@import "@practice-roll/tokens/web.css";
 
 @custom-variant dark (&:is(.dark *));
 @plugin '@tailwindcss/typography';
 
 @theme inline {
-  --font-sans: "Inter Variable", sans-serif;
+  --font-sans: "Figtree Variable", "Noto Sans Ethiopic", sans-serif;
+  --font-heading: "Instrument Sans Variable", "Noto Sans Ethiopic", sans-serif;
 }
 
 @layer base {
@@ -20,5 +22,11 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+@layer components {
+  .control {
+    @apply h-9 rounded-md border bg-card px-2 text-sm font-medium text-foreground hover:bg-secondary;
   }
 }

@@ -1,0 +1,129 @@
+import { SvelteMap } from "svelte/reactivity";
+import { about, type About, EngineError, type Progress, type Reason } from "./engine";
+import { splitSection, splitSong } from "./engine";
+import { type Song, titleFrom } from "./song";
+import { listSongs, readFile, removeSong, saveSong } from "./store";
+
+export type Trouble = Reason | "storage" | "play";
+export type SectionJob = Progress | { readonly step: "failed" };
+
+const troubleFrom = (cause: unknown): Trouble => {
+  if (cause instanceof EngineError) return cause.reason;
+  if (cause instanceof DOMException) return "storage";
+  return "split";
+};
+
+/** The songs kept in this browser, and the splits under way. */
+export class Library {
+  songs = $state.raw<ReadonlyArray<Song>>([]);
+  loaded = $state(false);
+  adding = $state.raw<{ readonly title: string; readonly progress: Progress } | null>(null);
+  trouble = $state<Trouble | null>(null);
+  engine = $state.raw<About | null>(null);
+  readonly sections = new SvelteMap<string, SectionJob>();
+
+  async load() {
+    try {
+      this.songs = await listSongs();
+    } catch {
+      this.trouble = "storage";
+    }
+    this.loaded = true;
+    try {
+      this.engine = await about();
+    } catch {
+      this.trouble ??= "engine";
+    }
+  }
+
+  job(song: string, start: number) {
+    return this.sections.get(`${song}/${start}`);
+  }
+
+  startsUnderWay(song: string) {
+    return [...this.sections.keys()]
+      .filter((key) => key.startsWith(`${song}/`))
+      .map((key) => Number(key.slice(song.length + 1)));
+  }
+
+  async add(file: File) {
+    if (this.adding) return null;
+    this.trouble = null;
+    const title = titleFrom(file.name);
+    const report = (progress: Progress) => (this.adding = { title, progress });
+    report({ step: "sending" });
+    try {
+      const { split, files } = await splitSong(file, report);
+      const song: Song = {
+        ...split,
+        id: crypto.randomUUID(),
+        title,
+        added: Date.now(),
+        home: null,
+        sections: [],
+      };
+      const stored = new Map<string, Blob>([["original", file]]);
+      for (const [name, blob] of files) stored.set(name === "mix" ? name : `song/${name}`, blob);
+      await saveSong(song, stored);
+      this.songs = [song, ...this.songs];
+      return song.id;
+    } catch (cause) {
+      this.trouble = troubleFrom(cause);
+      return null;
+    } finally {
+      this.adding = null;
+    }
+  }
+
+  async split(id: string, start: number) {
+    const key = `${id}/${start}`;
+    const running = this.sections.get(key);
+    if (running && running.step !== "failed") return false;
+    this.trouble = null;
+    this.sections.set(key, { step: "sending" });
+    try {
+      const original = await readFile(id, "original");
+      if (!original) throw new EngineError("audio");
+      const { split, files } = await splitSection(original, start, (progress) =>
+        this.sections.set(key, progress),
+      );
+      await this.change(
+        id,
+        (song) => ({
+          ...song,
+          sections: [...song.sections.filter((s) => s.start !== start), split].toSorted(
+            (a, b) => a.start - b.start,
+          ),
+        }),
+        new Map([...files].map(([name, blob]) => [`${start}/${name}`, blob])),
+      );
+      this.sections.delete(key);
+      return true;
+    } catch (cause) {
+      this.trouble = troubleFrom(cause);
+      this.sections.set(key, { step: "failed" });
+      return false;
+    }
+  }
+
+  async setHome(id: string, home: number) {
+    try {
+      await this.change(id, (song) => ({ ...song, home }));
+    } catch {
+      this.trouble = "storage";
+    }
+  }
+
+  async remove(id: string) {
+    await removeSong(id);
+    this.songs = this.songs.filter((song) => song.id !== id);
+  }
+
+  private async change(id: string, edit: (song: Song) => Song, files?: ReadonlyMap<string, Blob>) {
+    const song = this.songs.find((s) => s.id === id);
+    if (!song) return;
+    const next = edit(song);
+    await saveSong(next, files);
+    this.songs = this.songs.map((s) => (s.id === id ? edit(s) : s));
+  }
+}

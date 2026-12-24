@@ -1,5 +1,5 @@
 {
-  "name": "@starter/web",
+  "name": "@practice-roll/web",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -8,34 +8,31 @@
   },
   "scripts": {
     "dev": "vite dev",
-    "build": "wrangler types --check && vite build",
-    "preview": "wrangler dev .svelte-kit/cloudflare/_worker.js --port 4173",
+    "build": "wrangler types --check --env-file=/dev/null && vite build",
+    "preview": "wrangler dev --port 4173",
     "prepare": "bun run i18n && (svelte-kit sync || echo '')",
-    "check": "bun run i18n && wrangler types --check && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "check": "bun run i18n && wrangler types --check --env-file=/dev/null && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "test": "bun test --pass-with-no-tests src",
-    "gen": "wrangler types",
+    "gen": "wrangler types --env-file=/dev/null",
     "deploy": "vite build && wrangler deploy",
     "i18n": "paraglide-js compile --project ../../packages/i18n/project.inlang --outdir ./src/lib/paraglide --strategy url cookie preferredLanguage baseLocale"
   },
   "dependencies": {
+    "@gradio/client": "catalog:",
     "@sentry/sveltekit": "catalog:",
-    "@starter/domain": "workspace:*",
-    "better-auth": "catalog:",
-    "effect": "catalog:",
     "posthog-js": "catalog:"
   },
   "devDependencies": {
-    "@fontsource-variable/inter": "catalog:",
+    "@fontsource-variable/figtree": "catalog:",
+    "@fontsource-variable/instrument-sans": "catalog:",
     "@inlang/paraglide-js": "catalog:",
-    "@internationalized/date": "catalog:",
-    "@starter/i18n": "workspace:*",
-    "@starter/tokens": "workspace:*",
+    "@practice-roll/i18n": "workspace:*",
+    "@practice-roll/tokens": "workspace:*",
     "@sveltejs/adapter-cloudflare": "catalog:",
     "@sveltejs/kit": "catalog:",
     "@sveltejs/vite-plugin-svelte": "catalog:",
     "@tailwindcss/typography": "catalog:",
     "@tailwindcss/vite": "catalog:",
-    "bits-ui": "catalog:",
     "cn": "catalog:",
     "shadcn-svelte": "catalog:",
     "svelte": "catalog:",
@@ -45,6 +42,7 @@
     "tw-animate-css": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
+    "vitest": "catalog:",
     "wrangler": "catalog:"
   }
 }

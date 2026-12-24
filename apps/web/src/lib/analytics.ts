@@ -9,11 +9,3 @@ export const initAnalytics = () => {
     person_profiles: "identified_only",
   });
 };
-
-export const identify = (user: { id: string; email: string }) => {
-  if (PUBLIC_POSTHOG_KEY) posthog.identify(user.id, { email: user.email });
-};
-
-export const resetAnalytics = () => {
-  if (PUBLIC_POSTHOG_KEY) posthog.reset();
-};
