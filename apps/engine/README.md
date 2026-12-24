@@ -15,11 +15,11 @@ license: cc-by-nc-4.0
 
 Splits songs and reads their notes. `app.py` is a Gradio API that runs the same way on a laptop and as a Hugging Face ZeroGPU Space (the block above is the Space's settings).
 
-| Endpoint                | Does                                                                                          |
-| ----------------------- | --------------------------------------------------------------------------------------------- |
-| `/song(file)`           | Quick split of the whole song (Demucs, 6 parts), notes, five-note scale and home note         |
-| `/section(file, start)` | Close split of one section (DeFormer-M): horns, plucked strings, strings, keys, piano, guitar |
-| `/about()`              | How long a section is here: 30 s on a GPU, 10 s on a Mac                                      |
+| Endpoint                | Does                                                                                                                                                                        |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/song(file)`           | Quick split of the whole song (Demucs, 6 parts), notes, five-note scale and home note                                                                                       |
+| `/section(file, start)` | Close split of one section (DeFormer-M): horns, plucked strings, strings, keys, piano, guitar, vocals, bass, drums, and `rest` for what is left, so they add up to the song |
+| `/about()`              | How long a section is here: 30 s on a GPU, 10 s on a Mac                                                                                                                    |
 
 Nothing is kept: uploads and results are deleted after an hour, and the browser stores the songs.
 

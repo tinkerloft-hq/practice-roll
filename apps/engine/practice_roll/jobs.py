@@ -2,20 +2,28 @@
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import numpy as np
+
 from . import audio, notes, theory
 
 SONG_PARTS = ("vocals", "bass", "other", "guitar", "piano", "drums")
-SECTION_PARTS = ("wind", "plucked", "strings", "keys", "piano", "e_guitar")
+SECTION_PARTS = ("wind", "plucked", "strings", "keys", "piano", "e_guitar", "vocals", "bass", "drums")
+UNPITCHED = {"drums", "rest"}
 PLUCKED = {"guitar", "plucked", "e_guitar"}
 
 
-def _parts(stems, mix, order, quietest, folder, doubt=()):
+def _parts(stems, mix, order, quietest, folder, doubt=(), rest=False):
     levels = {k: audio.level(stems[k], mix) for k in order if k in stems}
     heard = [k for k in order if levels.get(k, -99) > quietest]
+    if rest:
+        # What no part claimed, so the parts always add up to the song.
+        stems = stems | {"rest": mix - sum((stems[k] for k in heard), np.zeros_like(mix))}
+        levels["rest"] = audio.level(stems["rest"], mix)
+        heard.append("rest")
 
     def one(k):
         audio.encode(stems[k], folder / f"{k}.m4a")
-        return None if k == "drums" else notes.read(stems[k], audio.RATE, k in PLUCKED, k in doubt)
+        return None if k in UNPITCHED else notes.read(stems[k], audio.RATE, k in PLUCKED, k in doubt)
 
     with ThreadPoolExecutor(3) as pool:
         found = list(pool.map(one, heard))
@@ -32,7 +40,7 @@ def song(path, folder, splitter):
     audio.encode(mix, folder / "mix.m4a", 192)
     read = {p["id"]: p["notes"] for p in parts if p["notes"]}
     scale = theory.analyse({k: n["all"] for k, n in read.items()}, {k: n["line"] for k, n in read.items()}, "bass" in read, seconds)
-    return {"duration": round(seconds, 2), "scale": scale, "parts": parts}
+    return {"duration": round(seconds, 2), "shape": audio.shape(mix), "scale": scale, "parts": parts}
 
 
 def section(path, start, seconds, folder, splitter):
@@ -40,4 +48,4 @@ def section(path, start, seconds, folder, splitter):
     if mix.shape[1] < audio.RATE:
         raise ValueError("too_short")
     return {"start": start, "seconds": round(mix.shape[1] / audio.RATE, 2),
-            "parts": _parts(splitter(mix), mix, SECTION_PARTS, -25, Path(folder), doubt=("wind",))}
+            "parts": _parts(splitter(mix), mix, SECTION_PARTS, -25, Path(folder), doubt=("wind",), rest=True)}

@@ -41,3 +41,10 @@ def encode(x, path, kbps=160):
 
 def level(x, ref):
     return 10 * np.log10(float((x**2).mean()) / (float((ref**2).mean()) + 1e-12) + 1e-12)
+
+
+def shape(x, points=400):
+    """How loud the song is along its length, 0 to 1, for drawing."""
+    edges = np.linspace(0, x.shape[1], points + 1).astype(int)
+    loud = np.array([np.sqrt((x[:, a:max(b, a + 1)] ** 2).mean()) for a, b in zip(edges, edges[1:])])
+    return [round(float(v), 2) for v in loud / (loud.max() or 1)]
