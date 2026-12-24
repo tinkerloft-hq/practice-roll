@@ -1,5 +1,5 @@
 {
-  "name": "@starter/mobile",
+  "name": "@practice-roll/mobile",
   "version": "0.0.0",
   "private": true,
   "main": "expo-router/entry",
@@ -14,10 +14,10 @@
   },
   "dependencies": {
     "@better-auth/expo": "catalog:",
+    "@practice-roll/domain": "workspace:*",
     "@rn-primitives/label": "catalog:",
     "@rn-primitives/slot": "catalog:",
     "@sentry/react-native": "catalog:",
-    "@starter/domain": "workspace:*",
     "better-auth": "catalog:",
     "class-variance-authority": "catalog:",
     "clsx": "catalog:",
@@ -47,8 +47,8 @@
   },
   "devDependencies": {
     "@inlang/paraglide-js": "catalog:",
-    "@starter/i18n": "workspace:*",
-    "@starter/tokens": "workspace:*",
+    "@practice-roll/i18n": "workspace:*",
+    "@practice-roll/tokens": "workspace:*",
     "@types/react": "~19.3.0",
     "tailwindcss": "catalog:",
     "typescript": "catalog:"

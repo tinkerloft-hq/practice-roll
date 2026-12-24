@@ -11,7 +11,7 @@ export class SessionUser extends Schema.Class<SessionUser>("SessionUser")({
 }) {}
 
 export class CurrentUser extends Context.Service<CurrentUser, SessionUser>()(
-  "starter/CurrentUser",
+  "practice-roll/CurrentUser",
 ) {}
 
 export class Unauthorized extends Schema.TaggedError<Unauthorized>()(
@@ -26,6 +26,6 @@ export class Unauthorized extends Schema.TaggedError<Unauthorized>()(
 export class Authentication extends HttpApiMiddleware.Service<
   Authentication,
   { provides: CurrentUser; requires: never }
->()("starter/Authentication", {
+>()("practice-roll/Authentication", {
   error: Unauthorized,
 }) {}

@@ -16,7 +16,7 @@ export interface EmailMessage {
 export class Email extends Context.Service<
   Email,
   { readonly send: (message: EmailMessage) => Effect.Effect<void, EmailError> }
->()("starter/Email") {
+>()("practice-roll/Email") {
   static readonly layer = Layer.effect(
     Email,
     Effect.gen(function* () {

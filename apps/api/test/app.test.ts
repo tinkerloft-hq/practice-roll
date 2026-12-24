@@ -1,4 +1,4 @@
-import { createTestDatabase } from "@starter/db/testing";
+import { createTestDatabase } from "@practice-roll/db/testing";
 import { ConfigProvider, Layer } from "effect";
 import { HttpRouter, HttpServer } from "effect/http";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";

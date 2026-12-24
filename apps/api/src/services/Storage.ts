@@ -1,4 +1,4 @@
-import { StorageUnavailable } from "@starter/domain";
+import { StorageUnavailable } from "@practice-roll/domain";
 import { AwsClient } from "aws4fetch";
 import { Context, Effect, Layer, Option, Redacted } from "effect";
 import { Env } from "../Env.ts";
@@ -13,7 +13,7 @@ export class Storage extends Context.Service<
     ) => Effect.Effect<string, StorageUnavailable>;
     readonly presignDownload: (key: string) => Effect.Effect<string, StorageUnavailable>;
   }
->()("starter/Storage") {
+>()("practice-roll/Storage") {
   static readonly layer = Layer.effect(
     Storage,
     Effect.gen(function* () {

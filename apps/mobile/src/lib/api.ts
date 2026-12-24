@@ -1,4 +1,4 @@
-import { ApiClient, type ApiClientShape } from "@starter/domain/client";
+import { ApiClient, type ApiClientShape } from "@practice-roll/domain/client";
 import { type Effect, ManagedRuntime } from "effect";
 import { authClient } from "./auth";
 import { env } from "./env";

@@ -49,11 +49,11 @@ export class UploadsApi extends HttpApiGroup.make("uploads")
   .middleware(Authentication)
   .prefix("/uploads") {}
 
-export class Api extends HttpApi.make("starter")
+export class Api extends HttpApi.make("practice-roll")
   .add(SystemApi)
   .add(MeApi)
   .add(NotesApi)
   .add(AiApi)
   .add(UploadsApi)
   .prefix("/v1")
-  .annotateMerge(OpenApi.annotations({ title: "Starter API" })) {}
+  .annotateMerge(OpenApi.annotations({ title: "Practice Roll API" })) {}

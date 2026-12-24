@@ -3,10 +3,10 @@
   "compilerVersion": "3.3.0",
   "inputsDigest": "6a4f955cb693788b91f34a36089bc6364843eb0c58c0fc33fb93ce39177c2168",
   "readFiles": [
-    "/home/vpsadmin/tinkerloft/starter/packages/i18n/messages/am.json",
-    "/home/vpsadmin/tinkerloft/starter/packages/i18n/messages/en.json",
-    "/home/vpsadmin/tinkerloft/starter/packages/i18n/project.inlang/descriptions.json",
-    "/home/vpsadmin/tinkerloft/starter/packages/i18n/project.inlang/settings.json"
+    "/home/vpsadmin/tinkerloft/practice-roll/packages/i18n/messages/am.json",
+    "/home/vpsadmin/tinkerloft/practice-roll/packages/i18n/messages/en.json",
+    "/home/vpsadmin/tinkerloft/practice-roll/packages/i18n/project.inlang/descriptions.json",
+    "/home/vpsadmin/tinkerloft/practice-roll/packages/i18n/project.inlang/settings.json"
   ],
   "outputHashes": {
     "runtime.js": "fc326d6c11d820369fb82966ee931403ba6f783a445d898a561fd615510a0a83",

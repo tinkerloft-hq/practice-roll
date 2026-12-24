@@ -5,5 +5,7 @@ import { env } from "./env";
 
 export const authClient = createAuthClient({
   baseURL: env.apiUrl,
-  plugins: [expoClient({ scheme: "starter", storagePrefix: "starter", storage: SecureStore })],
+  plugins: [
+    expoClient({ scheme: "practice-roll", storagePrefix: "practice-roll", storage: SecureStore }),
+  ],
 });

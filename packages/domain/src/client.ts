@@ -11,7 +11,7 @@ export interface ApiClientOptions {
 }
 
 export class ApiClient extends Context.Service<ApiClient, HttpApiClient.ForApi<typeof Api>>()(
-  "starter/ApiClient",
+  "practice-roll/ApiClient",
 ) {
   static readonly layer = (options: ApiClientOptions) =>
     Layer.effect(

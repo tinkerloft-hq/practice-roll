@@ -5,5 +5,5 @@ export default defineConfig({
   schema: "./src/schema/index.ts",
   out: "./migrations",
   casing: "snake_case",
-  dbCredentials: { url: process.env.DATABASE_URL ?? "postgres://localhost:5432/starter" },
+  dbCredentials: { url: process.env.DATABASE_URL ?? "postgres://localhost:5432/practice-roll" },
 });

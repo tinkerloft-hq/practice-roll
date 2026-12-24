@@ -1,4 +1,4 @@
-import { Api, Completion, CurrentUser, UploadTicket } from "@starter/domain";
+import { Api, Completion, CurrentUser, UploadTicket } from "@practice-roll/domain";
 import { Effect } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
 import { Ai } from "../services/Ai.ts";

@@ -1,8 +1,8 @@
 import { expo } from "@better-auth/expo";
 import { checkout, polar, portal, webhooks } from "@polar-sh/better-auth";
 import { createPolarCore } from "@polar-sh/sdk/2026-10";
-import type { Database } from "@starter/db";
-import { schema } from "@starter/db";
+import type { Database } from "@practice-roll/db";
+import { schema } from "@practice-roll/db";
 import { betterAuth, type BetterAuthPlugin } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { bearer } from "better-auth/plugins";

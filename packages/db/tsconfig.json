@@ -1,5 +1,5 @@
 {
-  "extends": "@starter/config/tsconfig/library.json",
+  "extends": "@practice-roll/config/tsconfig/library.json",
   "compilerOptions": { "types": ["node"] },
   "include": ["src", "drizzle.config.ts"]
 }

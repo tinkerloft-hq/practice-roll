@@ -2,13 +2,13 @@ import { OpenRouterClient, OpenRouterLanguageModel } from "@effect/ai-openrouter
 import { Config, Context, Effect, Layer, Option } from "effect";
 import { LanguageModel } from "effect/ai";
 import { FetchHttpClient } from "effect/http";
-import { AiFailed, AiUnavailable } from "@starter/domain";
+import { AiFailed, AiUnavailable } from "@practice-roll/domain";
 import { Env } from "../Env.ts";
 
 export class Ai extends Context.Service<
   Ai,
   { readonly complete: (prompt: string) => Effect.Effect<string, AiUnavailable | AiFailed> }
->()("starter/Ai") {
+>()("practice-roll/Ai") {
   static readonly layer = Layer.effect(
     Ai,
     Effect.gen(function* () {

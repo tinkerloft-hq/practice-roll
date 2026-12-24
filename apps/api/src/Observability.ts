@@ -18,7 +18,7 @@ export const AxiomLayer = Layer.unwrap(
         "X-Axiom-Dataset": config.value.dataset,
       },
       resource: {
-        serviceName: "starter-api",
+        serviceName: "practice-roll-api",
         attributes: { "deployment.environment": env.environment },
       },
     }).pipe(Layer.provide(FetchHttpClient.layer));

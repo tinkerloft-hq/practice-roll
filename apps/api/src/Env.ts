@@ -17,8 +17,10 @@ const EnvConfig = Config.all({
         .filter(Boolean),
     ),
   ),
-  mobileScheme: Config.String("MOBILE_SCHEME").pipe(Config.withDefault("starter://")),
-  emailFrom: Config.String("EMAIL_FROM").pipe(Config.withDefault("Starter <hello@example.com>")),
+  mobileScheme: Config.String("MOBILE_SCHEME").pipe(Config.withDefault("practice-roll://")),
+  emailFrom: Config.String("EMAIL_FROM").pipe(
+    Config.withDefault("Practice Roll <hello@example.com>"),
+  ),
   resendApiKey: optionalRedacted("RESEND_API_KEY"),
   polarAccessToken: optionalRedacted("POLAR_ACCESS_TOKEN"),
   polarWebhookSecret: optionalRedacted("POLAR_WEBHOOK_SECRET"),
@@ -39,7 +41,7 @@ const EnvConfig = Config.all({
 
 export type EnvShape = Config.Success<typeof EnvConfig>;
 
-export class Env extends Context.Service<Env, EnvShape>()("starter/Env") {
+export class Env extends Context.Service<Env, EnvShape>()("practice-roll/Env") {
   static readonly layer = Layer.effect(Env, EnvConfig);
 }
 

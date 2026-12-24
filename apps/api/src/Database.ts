@@ -1,4 +1,4 @@
-import { createDatabase, type Database as Drizzle } from "@starter/db";
+import { createDatabase, type Database as Drizzle } from "@practice-roll/db";
 import { Context, Effect, Layer, Redacted, Schema } from "effect";
 import { Env } from "./Env.ts";
 
@@ -12,7 +12,7 @@ export class Database extends Context.Service<
     readonly client: Drizzle;
     readonly use: <A>(f: (db: Drizzle) => Promise<A>) => Effect.Effect<A, DatabaseError>;
   }
->()("starter/Database") {
+>()("practice-roll/Database") {
   static readonly make = (client: Drizzle) =>
     Database.of({
       client,

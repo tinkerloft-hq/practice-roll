@@ -1,5 +1,5 @@
 {
-  "name": "@starter/db",
+  "name": "@practice-roll/db",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -21,7 +21,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "catalog:",
-    "@starter/config": "workspace:*",
+    "@practice-roll/config": "workspace:*",
     "@types/node": "catalog:",
     "@types/pg": "catalog:",
     "drizzle-kit": "catalog:",

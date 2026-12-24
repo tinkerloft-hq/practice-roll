@@ -1,4 +1,4 @@
-import { Api } from "@starter/domain";
+import { Api } from "@practice-roll/domain";
 import { Effect, Layer } from "effect";
 import { HttpEffect, HttpRouter } from "effect/http";
 import { HttpApiBuilder, HttpApiScalar } from "effect/http-api";

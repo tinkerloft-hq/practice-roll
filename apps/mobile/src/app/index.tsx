@@ -1,4 +1,4 @@
-import type { Note } from "@starter/domain";
+import type { Note } from "@practice-roll/domain";
 import { DateTime } from "effect";
 import { useEffect, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Platform, View } from "react-native";

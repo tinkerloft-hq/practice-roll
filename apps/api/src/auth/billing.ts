@@ -1,5 +1,5 @@
-import type { Database } from "@starter/db";
-import { schema } from "@starter/db";
+import type { Database } from "@practice-roll/db";
+import { schema } from "@practice-roll/db";
 
 export interface PolarSubscription {
   readonly id: string;

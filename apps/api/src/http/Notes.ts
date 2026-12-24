@@ -1,5 +1,5 @@
-import { schema } from "@starter/db";
-import { Api, CurrentUser, Note, NoteId, NoteNotFound } from "@starter/domain";
+import { schema } from "@practice-roll/db";
+import { Api, CurrentUser, Note, NoteId, NoteNotFound } from "@practice-roll/domain";
 import { and, desc, eq } from "drizzle-orm";
 import { DateTime, Effect } from "effect";
 import { HttpApiBuilder } from "effect/http-api";

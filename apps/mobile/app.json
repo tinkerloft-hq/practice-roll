@@ -1,15 +1,15 @@
 {
   "expo": {
-    "name": "Starter",
-    "slug": "starter",
+    "name": "Practice Roll",
+    "slug": "practice-roll",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "starter",
+    "scheme": "practice-roll",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.example.starter"
+      "bundleIdentifier": "com.tinkerloft.practiceroll"
     },
     "android": {
       "adaptiveIcon": {
@@ -19,7 +19,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.example.starter"
+      "package": "com.tinkerloft.practiceroll"
     },
     "plugins": [
       "expo-router",

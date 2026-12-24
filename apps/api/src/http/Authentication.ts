@@ -1,4 +1,10 @@
-import { Authentication, CurrentUser, SessionUser, Unauthorized, UserId } from "@starter/domain";
+import {
+  Authentication,
+  CurrentUser,
+  SessionUser,
+  Unauthorized,
+  UserId,
+} from "@practice-roll/domain";
 import { Effect, Layer } from "effect";
 import { HttpServerRequest } from "effect/http";
 import { BetterAuth } from "../auth/BetterAuth.ts";

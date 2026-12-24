@@ -1,5 +1,5 @@
 {
-  "name": "@starter/api",
+  "name": "@practice-roll/api",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -16,9 +16,9 @@
     "@effect/platform-node": "catalog:",
     "@polar-sh/better-auth": "catalog:",
     "@polar-sh/sdk": "catalog:",
+    "@practice-roll/db": "workspace:*",
+    "@practice-roll/domain": "workspace:*",
     "@sentry/node": "catalog:",
-    "@starter/db": "workspace:*",
-    "@starter/domain": "workspace:*",
     "aws4fetch": "catalog:",
     "better-auth": "catalog:",
     "drizzle-orm": "catalog:",
@@ -28,7 +28,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "catalog:",
-    "@starter/config": "workspace:*",
+    "@practice-roll/config": "workspace:*",
     "@types/node": "catalog:",
     "auth": "catalog:",
     "vitest": "catalog:"

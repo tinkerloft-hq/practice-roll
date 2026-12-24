@@ -4,7 +4,7 @@ import { Env, redactedOrUndefined } from "../Env.ts";
 import { Email } from "../services/Email.ts";
 import { type Auth, createAuth } from "./config.ts";
 
-export class BetterAuth extends Context.Service<BetterAuth, Auth>()("starter/BetterAuth") {
+export class BetterAuth extends Context.Service<BetterAuth, Auth>()("practice-roll/BetterAuth") {
   static readonly layer = Layer.effect(
     BetterAuth,
     Effect.gen(function* () {
