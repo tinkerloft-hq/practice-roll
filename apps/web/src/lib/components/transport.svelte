@@ -10,7 +10,10 @@
 <div class="mt-2 flex items-center gap-1.5 @2xl:gap-3.5">
   <button
     type="button"
-    class="grid size-12 shrink-0 place-items-center @2xl:size-13 rounded-full bg-primary text-primary-foreground transition-transform hover:bg-primary/90 active:scale-95"
+    class={[
+      "grid size-12 shrink-0 place-items-center @2xl:size-13 rounded-full bg-primary text-primary-foreground transition-transform hover:bg-primary/90 active:scale-95",
+      player.playing && !player.moving && "loading",
+    ]}
     aria-label={player.playing ? m.pause() : m.play()}
     onclick={() => player.toggle()}
   >

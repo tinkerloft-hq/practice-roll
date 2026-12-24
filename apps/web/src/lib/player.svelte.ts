@@ -42,7 +42,8 @@ export class Player {
   /** One deck for the quick split (null) and one for each close split, opened when first needed. */
   private readonly decks = new Map<Section | null, Promise<Deck>>();
   private deck: { readonly owner: Section | null; readonly deck: Deck } | null = null;
-  private moving = false;
+  /** Whether sound is coming out. Trails `playing` while files load. */
+  moving = $state(false);
   private frame = 0;
   private request = 0;
 

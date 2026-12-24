@@ -28,6 +28,9 @@ export class Library {
       this.trouble = "storage";
     }
     this.remember();
+  }
+
+  async reach() {
     try {
       this.engine = await about();
     } catch {

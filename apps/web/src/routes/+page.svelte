@@ -9,7 +9,7 @@
   import Practice from "#lib/components/practice.svelte";
   import SongCard from "#lib/components/song-card.svelte";
   import { Button } from "#lib/components/ui/button/index.js";
-  import { demoAddress, demoSong } from "#lib/demo.js";
+  import { demoAddress, demoSong, warmDemo } from "#lib/demo.js";
   import { troubleText } from "#lib/labels.js";
   import { Library } from "#lib/library.svelte.js";
   import { m } from "#lib/paraglide/messages.js";
@@ -31,7 +31,10 @@
 
   onMount(() => {
     readHash();
-    void library.load();
+    void library.load().then(() => {
+      if (fresh) warmDemo();
+      return library.reach();
+    });
   });
 
   async function add(file: File | undefined) {
