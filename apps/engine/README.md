@@ -35,9 +35,17 @@ uv run python bench/score.py 0  # see bench/README.md
 
 The first close split downloads DeFormer-M (about 600 MB) into `.models/`. On a Mac a 10-second section takes about 2 minutes; DeFormer is held to 7 GB of memory.
 
-## Deploy to a Space
+## Deploy
 
-Copy `app.py`, `practice_roll/`, `requirements.txt`, `packages.txt` and this README to a ZeroGPU Space, then set `PUBLIC_ENGINE_URL=owner/name` in `apps/web`. The Space has to be public for visitors to use their own daily GPU allowance.
+The live engine is the public Space [melon-limon/practice-roll](https://huggingface.co/spaces/melon-limon/practice-roll). To update it, with a Hugging Face write token in a file:
+
+```sh
+uv run python tools/deploy_space.py melon-limon/practice-roll path/to/token-file
+```
+
+A new Space starts out private. It has to be public before visitors can use their own daily GPU allowance. To point the web app at it, set `PUBLIC_ENGINE_URL=melon-limon/practice-roll`.
+
+ZeroGPU sets aside 1.5 times the `duration` in `app.py` and refuses visitors who have less than that left for the day, so keep it close to what a split takes.
 
 ## Licences
 
