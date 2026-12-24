@@ -1,6 +1,7 @@
 import split from "./assets/demo/song.json";
 import type { FileAddress } from "./player.svelte";
 import type { Song, SongSplit } from "./song";
+import { savesData } from "./sound";
 
 const files = import.meta.glob<string>("./assets/demo/*.m4a", {
   eager: true,
@@ -43,8 +44,6 @@ export const demoAddress: FileAddress = async (name) => {
 
 /** About 1.4 MB, fetched ahead so that pressing Listen makes a sound at once. */
 export const warmDemo = () => {
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- not in the DOM types yet
-  const { connection } = navigator as { connection?: { saveData?: boolean } };
-  if (connection?.saveData) return;
+  if (savesData()) return;
   for (const url of Object.values(files)) load(url).catch(() => null);
 };

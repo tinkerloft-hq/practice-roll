@@ -32,6 +32,18 @@ const sampleFor = (midi: number, output: AudioContext) => {
   return { buffer, rate: 2 ** ((midi - near.midi) / 12) };
 };
 
+export const savesData = () => {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- not in the DOM types yet
+  const { connection } = navigator as { connection?: { saveData?: boolean } };
+  return connection?.saveData === true;
+};
+
+/** Fills the browser's cache, so the first key tapped answers at once. */
+export const warmPiano = () => {
+  if (savesData()) return;
+  for (const { url } of samples) fetch(url).catch(() => null);
+};
+
 /** Plays one piano note, so a line can be checked by ear. */
 export const tone = async (midi: number) => {
   const output = sound();

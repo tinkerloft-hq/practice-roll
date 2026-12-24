@@ -4,7 +4,7 @@
   import { m } from "#lib/paraglide/messages.js";
   import type { Player, Range } from "#lib/player.svelte.js";
   import { aim, type Colors, drawRoll, layout, ruler, watchColors } from "#lib/roll.js";
-  import { tone } from "#lib/sound.js";
+  import { tone, warmPiano } from "#lib/sound.js";
   import Icon from "./icon.svelte";
 
   let { player, embedded }: { player: Player; embedded: boolean } = $props();
@@ -79,6 +79,7 @@
       top = aim(line, player.time, span, place.rows);
     });
     resize.observe(roll);
+    warmPiano();
     const unwatch = watchColors(roll, (read) => (colors = read));
     return () => {
       cancelAnimationFrame(glide);
