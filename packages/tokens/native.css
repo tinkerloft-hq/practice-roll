@@ -45,6 +45,13 @@
 			--color-part-c: oklch(0.52 0.09 85);
 			--color-lane: oklch(0.935 0.014 82);
 			--color-lane-home: oklch(0.88 0.045 190);
+			--color-part-d: oklch(0.54 0.13 325);
+			--color-part-rest: oklch(0.55 0.02 80);
+			--color-key-white: oklch(0.995 0.003 82);
+			--color-key-black: oklch(0.27 0.008 80);
+			--color-key-line: oklch(0.87 0.011 82);
+			--color-key-text: oklch(0.27 0.008 80);
+			--color-key-text-black: oklch(0.93 0.01 82);
 		}
 
 		@variant dark {
@@ -88,6 +95,13 @@
 			--color-part-c: oklch(0.78 0.09 95);
 			--color-lane: oklch(0.185 0.022 258);
 			--color-lane-home: oklch(0.27 0.035 68);
+			--color-part-d: oklch(0.75 0.12 325);
+			--color-part-rest: oklch(0.68 0.02 255);
+			--color-key-white: oklch(0.86 0.012 85);
+			--color-key-black: oklch(0.2 0.015 258);
+			--color-key-line: oklch(0.62 0.015 258);
+			--color-key-text: oklch(0.25 0.02 258);
+			--color-key-text-black: oklch(0.86 0.012 85);
 		}
 	}
 }

@@ -42,6 +42,13 @@
 	--part-c: oklch(0.52 0.09 85);
 	--lane: oklch(0.935 0.014 82);
 	--lane-home: oklch(0.88 0.045 190);
+	--part-d: oklch(0.54 0.13 325);
+	--part-rest: oklch(0.55 0.02 80);
+	--key-white: oklch(0.995 0.003 82);
+	--key-black: oklch(0.27 0.008 80);
+	--key-line: oklch(0.87 0.011 82);
+	--key-text: oklch(0.27 0.008 80);
+	--key-text-black: oklch(0.93 0.01 82);
 }
 
 .dark {
@@ -85,6 +92,13 @@
 	--part-c: oklch(0.78 0.09 95);
 	--lane: oklch(0.185 0.022 258);
 	--lane-home: oklch(0.27 0.035 68);
+	--part-d: oklch(0.75 0.12 325);
+	--part-rest: oklch(0.68 0.02 255);
+	--key-white: oklch(0.86 0.012 85);
+	--key-black: oklch(0.2 0.015 258);
+	--key-line: oklch(0.62 0.015 258);
+	--key-text: oklch(0.25 0.02 258);
+	--key-text-black: oklch(0.86 0.012 85);
 }
 
 @theme inline {
@@ -128,6 +142,13 @@
 	--color-part-c: var(--part-c);
 	--color-lane: var(--lane);
 	--color-lane-home: var(--lane-home);
+	--color-part-d: var(--part-d);
+	--color-part-rest: var(--part-rest);
+	--color-key-white: var(--key-white);
+	--color-key-black: var(--key-black);
+	--color-key-line: var(--key-line);
+	--color-key-text: var(--key-text);
+	--color-key-text-black: var(--key-text-black);
 	--radius-sm: calc(var(--radius) * 0.6);
 	--radius-md: calc(var(--radius) * 0.8);
 	--radius-lg: var(--radius);
