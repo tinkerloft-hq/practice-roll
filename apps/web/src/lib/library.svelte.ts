@@ -8,6 +8,7 @@ export type Trouble = Reason | "storage" | "play";
 export type SectionJob = Progress | { readonly step: "failed" };
 
 const troubleFrom = (cause: unknown): Trouble => {
+  console.error(cause);
   if (cause instanceof EngineError) return cause.reason;
   if (cause instanceof DOMException) return "storage";
   return "split";

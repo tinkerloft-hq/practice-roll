@@ -64,10 +64,21 @@ const finished = async (
   throw new EngineError("split");
 };
 
+/** A split has already cost its GPU time by now, so one dropped connection should not lose it. */
+const fetchAgain = async (url: string, tries = 3): Promise<Response> => {
+  try {
+    return await fetch(url);
+  } catch (cause) {
+    if (tries <= 1) throw new EngineError("engine", cause);
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    return fetchAgain(url, tries - 1);
+  }
+};
+
 const download = async (files: WithFiles["files"]) => {
   const blobs = await Promise.all(
     Object.entries(files).map(async ([name, { url }]) => {
-      const response = await fetch(url);
+      const response = await fetchAgain(url);
       if (!response.ok) throw new EngineError("split", response.status);
       return [name, await response.blob()] as const;
     }),
