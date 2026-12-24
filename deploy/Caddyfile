@@ -21,6 +21,9 @@
 	@revalidate not path /_app/immutable/*
 	header @revalidate Cache-Control "public, max-age=0, must-revalidate"
 
+	# The language links point at /am/.
+	redir /am/ /am 308
+
 	try_files {path} {path}.html {path}/index.html
 	file_server
 
