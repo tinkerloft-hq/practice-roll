@@ -1,0 +1,9 @@
+{
+  "name": "@practice-roll/engine",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "uv run python app.py",
+    "test": "uv run --no-group models pytest -q"
+  }
+}

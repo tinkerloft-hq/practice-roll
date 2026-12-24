@@ -1,0 +1,39 @@
+[project]
+name = "practice-roll-engine"
+version = "0.0.0"
+description = "Splits songs into parts and reads the notes in each one"
+requires-python = "==3.12.*"
+dependencies = [
+  "librosa==1.0.1",
+  "numpy==2.5.5",
+  "onnxruntime>=1.23",
+  "scipy==1.18.1",
+  "soundfile==0.14.0",
+]
+
+[dependency-groups]
+models = [
+  "deformer @ git+https://github.com/facebookresearch/DeFormer@479901744958475bca09d0c1e52ae088752fb056",
+  "demucs==4.1.0",
+  "gradio==6.34.0",
+  "huggingface-hub",
+  "spaces",
+  # ZeroGPU supports 2.11 at most; on a Mac 2.11 needs more than the 7 GB DeFormer is allowed.
+  "torch==2.11.0; sys_platform == 'linux'",
+  "torchaudio==2.11.0; sys_platform == 'linux'",
+  "torch==2.16.0; sys_platform == 'darwin'",
+  "torchaudio==2.11.1; sys_platform == 'darwin'",
+]
+dev = ["mir-eval>=0.8", "pytest>=9"]
+
+[tool.uv]
+package = false
+environments = [
+  "sys_platform == 'darwin' and platform_machine == 'arm64'",
+  "sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+default-groups = ["models", "dev"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
