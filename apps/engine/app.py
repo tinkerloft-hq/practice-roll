@@ -22,8 +22,10 @@ OUT.mkdir()
 if GPU:
     split.load()
 
-quick = spaces.GPU(duration=60)(split.quick)
-close = spaces.GPU(duration=60)(split.close)
+# ZeroGPU sets aside 1.5 times these seconds and turns visitors away when they have less than that left for the day,
+# so ask for little more than a split takes (about 26 s for a full section).
+quick = spaces.GPU(duration=lambda mix: 8 + round(mix.shape[1] / audio.RATE / 30))(split.quick)
+close = spaces.GPU(duration=lambda mix: 6 + round(mix.shape[1] / audio.RATE * 16 / 30))(split.close)
 
 
 def _uploaded(file):

@@ -19,7 +19,7 @@ export class EngineError extends Error {
 }
 
 const reasonFor = (message: string): Reason => {
-  if (/quota/i.test(message)) return "quota";
+  if (/quota|gpu limit|runs limit/i.test(message)) return "quota";
   if (message.includes("unreadable") || message.includes("too_short")) return "audio";
   if (message.includes("too_long")) return "too_long";
   return "split";
