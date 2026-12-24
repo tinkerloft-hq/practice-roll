@@ -12,6 +12,15 @@ Effect 4, SvelteKit 3, Svelte 5, Expo SDK 58, Tailwind 4, Bun 1.5, TypeScript 6.
 - **Svelte/SvelteKit:** use the Svelte MCP server (`.mcp.json`) to look up docs and run its autofixer on every `.svelte` file you touch. Kit config lives inside `sveltekit({...})` in `vite.config.ts`. Public env goes through `src/env.ts` and is read with `$app/env/public`. `#lib/...` imports need `.js` extensions.
 - **Expo:** use the Expo MCP server. Mobile styling is Uniwind (Tailwind 4 classes on RN components), not NativeWind.
 
+## Engine and web
+
+- `apps/web` talks to `apps/engine` directly from the browser, not through the API. That way each visitor spends their own Hugging Face GPU allowance, and no server of ours holds anyone's songs. Songs, parts and notes live in IndexedDB (`src/lib/store.ts`).
+- The engine is stateless. `practice_roll/jobs.py` is what the app asks for; `split.py` is the only file that knows which models are used.
+- A section is cut from the original upload by the engine, never by the browser: ffmpeg and browsers disagree by a few milliseconds on where an MP3 starts.
+- Check splitter or note changes with `bench/score.py` before believing them. Listening to one clip has misled us before.
+- The five-note scales are Ethiopian (kiñit). The audience is worldwide, so don't build anything that assumes them.
+- DeFormer is CC BY-NC: no payments, ads or paid tiers while the engine uses it.
+
 ## Conventions
 
 - The API contract lives in `packages/domain`; web and mobile only talk to the API through `ApiClient` there. Don't hand-write fetch calls to `/v1`.
