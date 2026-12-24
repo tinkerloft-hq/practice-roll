@@ -7,3 +7,4 @@ coverage
 !.env.example
 .DS_Store
 *.log
+packages/i18n/project.inlang/cache/paraglide-js/
