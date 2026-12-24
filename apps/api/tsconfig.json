@@ -1,0 +1,5 @@
+{
+  "extends": "@starter/config/tsconfig/library.json",
+  "compilerOptions": { "types": ["node"], "lib": ["es2024", "dom"] },
+  "include": ["src", "test"]
+}

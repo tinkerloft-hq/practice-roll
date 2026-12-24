@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "compilerVersion": "3.3.0",
+  "inputsDigest": "6a4f955cb693788b91f34a36089bc6364843eb0c58c0fc33fb93ce39177c2168",
+  "readFiles": [
+    "/home/vpsadmin/tinkerloft/starter/packages/i18n/messages/am.json",
+    "/home/vpsadmin/tinkerloft/starter/packages/i18n/messages/en.json",
+    "/home/vpsadmin/tinkerloft/starter/packages/i18n/project.inlang/descriptions.json",
+    "/home/vpsadmin/tinkerloft/starter/packages/i18n/project.inlang/settings.json"
+  ],
+  "outputHashes": {
+    "runtime.js": "fc326d6c11d820369fb82966ee931403ba6f783a445d898a561fd615510a0a83",
+    "server.js": "1e47316b6dcba9ff080ab837f783f09dfd02614ea7f14395fa0bf8f01e1dd6b5",
+    "registry.js": "b4071f548e55215ef01062430d83dd4b35574927e6a550219fb295adec233eab",
+    "messages.js": "e4b5c2912ee8f9481f556b4ef750a99bb3dcec09877034b4e0c748cdfadddeb5",
+    "messages/_index.js": "db1474b5b4ba71f6bfc9cbb64a563057084e0b06c38c0efa87737e561d0e786c",
+    "messages/en.js": "1473ed239149c6ba0bec4e1bdc806cdad41daf956223897fdd8b0457da1c6029",
+    "messages/am.js": "199f10c3cd3136e798314b5cdd3b2b83106c43f50cf455bbfa9117e27664a199",
+    ".gitignore": "bdbe773f8fba3cf70f67e67ae7504772dd244ca3370b8b875b0c443ef62030be",
+    ".prettierignore": "ccda4c9bd2594a9ea04453d8f7840959bd75e6eea4be71f1b5f999ba44553ac6",
+    "README.md": "cf7bc85d5689cc5447e3014008cef0cfef16b88113560751136c25a6dbd22e4d",
+    "runtime.d.ts": "ae89c4a179a32a911eae21a6d68f2f70db722738423a1d41566961aa6af1d7b0",
+    "server.d.ts": "378fcc39e9fbdc30b3595b33c83fd2c73838ba0f0d31384184de7121e83f83b7",
+    "registry.d.ts": "b955ec6b4d3f78dcbcb8eaf382fb5567136f0fe7902f38f1586f0fdb51407d9f",
+    "messages.d.ts": "2703760020b2e31b6255b7a5090fd93c61f74c7a7990f25f966e345865355677",
+    "messages/_index.d.ts": "d165a9036c806e3ece3df5bb3595ec28fe3d17020f54ef6260108aa2cf56fe88",
+    "messages/en.d.ts": "5b38fab3ba131e8dc91df5acbf506e20c13b22ccfddf07627a93ca3e178d5ed6",
+    "messages/am.d.ts": "4192ca15f26238e2da5a12ce172e2c38dd3b020cbcfae421be42bfec38a44fc2"
+  },
+  "missingTranslations": { "count": 0, "locales": [] }
+}

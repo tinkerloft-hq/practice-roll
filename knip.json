@@ -1,0 +1,21 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignoreDependencies": ["@starter/i18n"],
+  "ignoreBinaries": ["lint"],
+  "workspaces": {
+    ".": {
+      "entry": ["scripts/*.mjs"]
+    },
+    "apps/api": {
+      "entry": ["src/auth/cli.ts"]
+    },
+    "apps/web": {
+      "entry": ["src/env.ts"],
+      "ignore": ["src/lib/components/ui/**", "src/lib/utils.ts"]
+    },
+    "apps/mobile": {
+      "entry": ["src/app/**/*.tsx"],
+      "ignore": ["src/components/ui/**"]
+    }
+  }
+}

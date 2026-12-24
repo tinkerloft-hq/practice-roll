@@ -1,0 +1,36 @@
+{
+  "name": "@starter/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=.env src/main.ts",
+    "start": "node src/main.ts",
+    "check": "bun check --no-script",
+    "test": "bun test --timeout 30000",
+    "auth:schema": "auth generate --config src/auth/cli.ts --output ../../packages/db/src/schema/auth.ts --yes"
+  },
+  "dependencies": {
+    "@better-auth/expo": "catalog:",
+    "@effect/ai-openrouter": "catalog:",
+    "@effect/platform-node": "catalog:",
+    "@polar-sh/better-auth": "catalog:",
+    "@polar-sh/sdk": "catalog:",
+    "@sentry/node": "catalog:",
+    "@starter/db": "workspace:*",
+    "@starter/domain": "workspace:*",
+    "aws4fetch": "catalog:",
+    "better-auth": "catalog:",
+    "drizzle-orm": "catalog:",
+    "effect": "catalog:",
+    "resend": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "catalog:",
+    "@starter/config": "workspace:*",
+    "@types/node": "catalog:",
+    "auth": "catalog:",
+    "vitest": "catalog:"
+  }
+}

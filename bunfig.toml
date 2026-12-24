@@ -1,0 +1,17 @@
+[install]
+minimumReleaseAge = "1d"
+
+[lint]
+typeAware = true
+
+[fmt]
+printWidth = 100
+ignorePatterns = [
+  "**/paraglide/**",
+  "**/migrations/meta/**",
+  "**/.svelte-kit/**",
+  "**/worker-configuration.d.ts",
+  "**/uniwind-types.d.ts",
+  "packages/tokens/web.css",
+  "packages/tokens/native.css",
+]

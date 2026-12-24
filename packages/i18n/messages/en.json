@@ -1,0 +1,15 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "app_name": "Starter",
+  "sign_in": "Sign in",
+  "sign_up": "Create account",
+  "sign_out": "Sign out",
+  "email": "Email",
+  "password": "Password",
+  "name": "Name",
+  "notes_title": "Your notes",
+  "notes_empty": "No notes yet.",
+  "note_placeholder": "Write a note…",
+  "add_note": "Add note",
+  "greeting": "Hello, {name}"
+}

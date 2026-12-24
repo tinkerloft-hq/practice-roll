@@ -1,0 +1,44 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    ":semanticCommitTypeAll(chore)",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "minimumReleaseAge": "3 days",
+  "rangeStrategy": "pin",
+  "packageRules": [
+    {
+      "matchPackageNames": ["effect", "@effect/**"],
+      "groupName": "effect"
+    },
+    {
+      "matchPackageNames": ["better-auth", "@better-auth/**"],
+      "groupName": "better-auth"
+    },
+    {
+      "matchPackageNames": ["svelte", "@sveltejs/**", "svelte-check"],
+      "groupName": "svelte"
+    },
+    {
+      "matchFileNames": ["apps/mobile/package.json"],
+      "matchPackageNames": [
+        "expo",
+        "expo-*",
+        "@expo/**",
+        "react",
+        "react-native",
+        "react-native-*",
+        "@types/react"
+      ],
+      "enabled": false,
+      "description": "Expo pins these per SDK; upgrade with `bunx expo install --fix` during an SDK bump"
+    },
+    {
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchCurrentVersion": "!/^0/",
+      "groupName": "non-major",
+      "automerge": false
+    }
+  ]
+}

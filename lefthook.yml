@@ -1,0 +1,11 @@
+pre-commit:
+  jobs:
+    - name: format
+      run: bun fmt --staged
+    - name: lint
+      run: bun lint --staged
+
+pre-push:
+  jobs:
+    - name: sherif
+      run: bun run sherif

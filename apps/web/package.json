@@ -1,0 +1,50 @@
+{
+  "name": "@starter/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  },
+  "scripts": {
+    "dev": "vite dev",
+    "build": "wrangler types --check && vite build",
+    "preview": "wrangler dev .svelte-kit/cloudflare/_worker.js --port 4173",
+    "prepare": "bun run i18n && (svelte-kit sync || echo '')",
+    "check": "bun run i18n && wrangler types --check && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "test": "bun test --pass-with-no-tests src",
+    "gen": "wrangler types",
+    "deploy": "vite build && wrangler deploy",
+    "i18n": "paraglide-js compile --project ../../packages/i18n/project.inlang --outdir ./src/lib/paraglide --strategy url cookie preferredLanguage baseLocale"
+  },
+  "dependencies": {
+    "@sentry/sveltekit": "catalog:",
+    "@starter/domain": "workspace:*",
+    "better-auth": "catalog:",
+    "effect": "catalog:",
+    "posthog-js": "catalog:"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "catalog:",
+    "@inlang/paraglide-js": "catalog:",
+    "@internationalized/date": "catalog:",
+    "@starter/i18n": "workspace:*",
+    "@starter/tokens": "workspace:*",
+    "@sveltejs/adapter-cloudflare": "catalog:",
+    "@sveltejs/kit": "catalog:",
+    "@sveltejs/vite-plugin-svelte": "catalog:",
+    "@tailwindcss/typography": "catalog:",
+    "@tailwindcss/vite": "catalog:",
+    "bits-ui": "catalog:",
+    "cn": "catalog:",
+    "shadcn-svelte": "catalog:",
+    "svelte": "catalog:",
+    "svelte-check": "catalog:",
+    "tailwind-variants": "catalog:",
+    "tailwindcss": "catalog:",
+    "tw-animate-css": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "wrangler": "catalog:"
+  }
+}

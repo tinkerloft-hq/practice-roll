@@ -1,0 +1,10 @@
+{
+  "name": "@starter/i18n",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./project.inlang/settings.json": "./project.inlang/settings.json",
+    "./messages/*": "./messages/*"
+  }
+}

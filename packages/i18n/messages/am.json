@@ -1,0 +1,15 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "app_name": "ስታርተር",
+  "sign_in": "ግባ",
+  "sign_up": "መለያ ፍጠር",
+  "sign_out": "ውጣ",
+  "email": "ኢሜይል",
+  "password": "የይለፍ ቃል",
+  "name": "ስም",
+  "notes_title": "ማስታወሻዎችህ",
+  "notes_empty": "እስካሁን ምንም ማስታወሻ የለም።",
+  "note_placeholder": "ማስታወሻ ጻፍ…",
+  "add_note": "ማስታወሻ ጨምር",
+  "greeting": "ሰላም፣ {name}"
+}

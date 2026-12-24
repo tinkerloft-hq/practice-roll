@@ -1,0 +1,13 @@
+{
+  "name": "@starter/tokens",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./web.css": "./web.css",
+    "./native.css": "./native.css"
+  },
+  "scripts": {
+    "tokens": "node build.mjs"
+  }
+}
