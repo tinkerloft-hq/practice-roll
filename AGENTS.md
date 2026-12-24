@@ -20,6 +20,7 @@ Effect 4, SvelteKit 3, Svelte 5, Expo SDK 58, Tailwind 4, Bun 1.5, TypeScript 6.
 - Check splitter or note changes with `bench/score.py` before believing them. Listening to one clip has misled us before.
 - The five-note scales are Ethiopian (kiñit). The audience is worldwide, so don't build anything that assumes them.
 - DeFormer is CC BY-NC: no payments, ads or paid tiers while the engine uses it.
+- `apps/web` is prerendered and has no server, so server routes, form actions and `+page.server.ts` loads that depend on the request won't work.
 
 ## Conventions
 
@@ -27,7 +28,7 @@ Effect 4, SvelteKit 3, Svelte 5, Expo SDK 58, Tailwind 4, Bun 1.5, TypeScript 6.
 - Request payload schemas are `Schema.Struct` so clients can pass plain objects. Responses and errors are classes.
 - API code imports workspace files with `.ts` extensions; Node runs them directly.
 - Optional integrations degrade when their keys are missing (log, 503, or no-op). Keep it that way so `bun run dev` works with only `DATABASE_URL` and `BETTER_AUTH_SECRET`.
-- Generated, don't edit: `packages/db/src/schema/auth.ts`, `packages/db/migrations/`, `**/paraglide/`, `apps/web/worker-configuration.d.ts`, `packages/tokens/{web,native}.css`.
+- Generated, don't edit: `packages/db/src/schema/auth.ts`, `packages/db/migrations/`, `**/paraglide/`, `packages/tokens/{web,native}.css`.
 - Add dependency versions to the catalog in the root `package.json` (`workspaces.catalog`) and reference them as `catalog:`. In `apps/mobile`, use `bunx expo install` for Expo-managed packages instead.
 
 ## Checking work

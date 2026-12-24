@@ -10,7 +10,6 @@ ignorePatterns = [
   "**/paraglide/**",
   "**/migrations/meta/**",
   "**/.svelte-kit/**",
-  "**/worker-configuration.d.ts",
   "**/uniwind-types.d.ts",
   "packages/tokens/web.css",
   "packages/tokens/native.css",

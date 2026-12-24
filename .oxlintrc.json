@@ -35,7 +35,6 @@
     "**/paraglide/**",
     "**/migrations/**",
     "**/.svelte-kit/**",
-    "**/worker-configuration.d.ts",
     "**/uniwind-types.d.ts",
     "packages/db/src/schema/auth.ts"
   ],

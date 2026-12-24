@@ -8,13 +8,11 @@
   },
   "scripts": {
     "dev": "vite dev",
-    "build": "wrangler types --check --env-file=/dev/null && vite build",
-    "preview": "wrangler dev --port 4173",
+    "build": "vite build",
+    "preview": "vite preview --port 4173",
     "prepare": "bun run i18n && (svelte-kit sync || echo '')",
-    "check": "bun run i18n && wrangler types --check --env-file=/dev/null && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "check": "bun run i18n && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "test": "bun test --pass-with-no-tests src",
-    "gen": "wrangler types --env-file=/dev/null",
-    "deploy": "vite build && wrangler deploy",
     "i18n": "paraglide-js compile --project ../../packages/i18n/project.inlang --outdir ./src/lib/paraglide --strategy url cookie preferredLanguage baseLocale"
   },
   "dependencies": {
@@ -28,7 +26,7 @@
     "@inlang/paraglide-js": "catalog:",
     "@practice-roll/i18n": "workspace:*",
     "@practice-roll/tokens": "workspace:*",
-    "@sveltejs/adapter-cloudflare": "catalog:",
+    "@sveltejs/adapter-static": "catalog:",
     "@sveltejs/kit": "catalog:",
     "@sveltejs/vite-plugin-svelte": "catalog:",
     "@tailwindcss/typography": "catalog:",
@@ -42,7 +40,6 @@
     "tw-animate-css": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
-    "vitest": "catalog:",
-    "wrangler": "catalog:"
+    "vitest": "catalog:"
   }
 }
