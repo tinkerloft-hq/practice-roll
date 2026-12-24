@@ -56,4 +56,4 @@ export class Api extends HttpApi.make("practice-roll")
   .add(AiApi)
   .add(UploadsApi)
   .prefix("/v1")
-  .annotateMerge(OpenApi.annotations({ title: "Practice Roll API" })) {}
+  .annotateMerge(OpenApi.annotations({ title: "Zemaroll API" })) {}

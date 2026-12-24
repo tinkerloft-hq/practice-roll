@@ -1,6 +1,6 @@
-# practice-roll
+# Zemaroll
 
-Split a song into its parts, see the notes in each one on a piano roll, and find its scale. For musicians learning songs by ear, anywhere. `practice-roll` is a code name; the public name isn't settled.
+Split a song into its parts, see the notes in each one on a piano roll, and find its scale. For musicians learning songs by ear, anywhere. It lives at https://zemaroll.tinkerloft.app. `practice-roll` is its old code name, still used for the repo, packages, containers and the Hugging Face Space.
 
 **Non-commercial.** The close split runs Meta's DeFormer, which is licensed CC BY-NC 4.0. See [docs/product.md](docs/product.md) before adding anything that makes money.
 
@@ -57,7 +57,7 @@ Lefthook formats and lints staged files on commit and runs sherif on push.
 
 ## Deploying
 
-- **Web:** push to `main`. `practice-roll-web-deploy.timer` on `hostinger-apps` checks every minute, builds the `Dockerfile` and starts the new container, going back to the old one if it isn't healthy. A commit that fails is skipped until the next push; read why with `ssh vpsadmin@hostinger-apps journalctl -u practice-roll-web-deploy -n 50`. The box runs its own copies of `deploy/{compose.yaml,deploy}` in `/opt/stack/apps/practice-roll-web` and of the units in `/etc/systemd/system`, so copy them over after changing them. The engine it uses is `PUBLIC_ENGINE_URL` in the `Dockerfile`.
+- **Web:** https://zemaroll.tinkerloft.app. Push to `main` to update it. `practice-roll-web-deploy.timer` on `hostinger-apps` checks every minute, builds the `Dockerfile` and starts the new container, going back to the old one if it isn't healthy. A commit that fails is skipped until the next push; read why with `ssh vpsadmin@hostinger-apps journalctl -u practice-roll-web-deploy -n 50`. The box runs its own copies of `deploy/{compose.yaml,deploy}` in `/opt/stack/apps/practice-roll-web` and of the units in `/etc/systemd/system`, so copy them over after changing them. The engine it uses is `PUBLIC_ENGINE_URL` in the `Dockerfile`.
 - **Engine:** see its [README](apps/engine/README.md).
 - **API:** any host with Node 24 and Postgres: `bun install --production --filter @practice-roll/api` and then `node apps/api/src/main.ts`. Put web and API on subdomains of the same site (`app.example.com` and `api.example.com`) so Better Auth's cookies are first-party, and set `WEB_ORIGINS` and `BETTER_AUTH_URL` to match.
 - **Mobile:** EAS Build and EAS Update. Set `EXPO_PUBLIC_*` in EAS environment variables.

@@ -18,9 +18,7 @@ const EnvConfig = Config.all({
     ),
   ),
   mobileScheme: Config.String("MOBILE_SCHEME").pipe(Config.withDefault("practice-roll://")),
-  emailFrom: Config.String("EMAIL_FROM").pipe(
-    Config.withDefault("Practice Roll <hello@example.com>"),
-  ),
+  emailFrom: Config.String("EMAIL_FROM").pipe(Config.withDefault("Zemaroll <hello@example.com>")),
   resendApiKey: optionalRedacted("RESEND_API_KEY"),
   polarAccessToken: optionalRedacted("POLAR_ACCESS_TOKEN"),
   polarWebhookSecret: optionalRedacted("POLAR_WEBHOOK_SECRET"),

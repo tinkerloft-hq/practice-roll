@@ -70,8 +70,8 @@ def section(file: dict, start: int) -> dict:
     return _run(lambda f: jobs.section(_uploaded(file), max(0, int(start)), SECTION, f, close))
 
 
-with gr.Blocks(title="Practice Roll engine", delete_cache=(600, KEEP)) as app:
-    gr.Markdown("Practice Roll splits songs into parts and reads their notes. This page is its engine; it has no interface of its own.")
+with gr.Blocks(title="Zemaroll engine", delete_cache=(600, KEEP)) as app:
+    gr.Markdown("Zemaroll splits songs into parts and reads their notes. This page is its engine; it has no interface of its own.")
     gr.api(about, api_name="about", queue=False)
     # One at a time on a laptop: two models would not fit in memory together.
     limit = dict(concurrency_limit=3 if GPU else 1, concurrency_id="split")

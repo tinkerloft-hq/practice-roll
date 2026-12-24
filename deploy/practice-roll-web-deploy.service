@@ -1,5 +1,5 @@
 [Unit]
-Description=Deploy practice-roll.tinkerloft.app when main has a new commit
+Description=Deploy zemaroll.tinkerloft.app when main has a new commit
 After=docker.service network-online.target
 Wants=network-online.target
 
