@@ -4,7 +4,7 @@ import { m } from "#lib/paraglide/messages.js";
 const parts: Readonly<Record<string, () => string>> = {
   vocals: m.part_vocals,
   bass: m.part_bass,
-  other: m.part_other,
+  other: m.part_rest,
   guitar: m.part_guitar,
   piano: m.part_piano,
   drums: m.part_drums,
@@ -13,6 +13,7 @@ const parts: Readonly<Record<string, () => string>> = {
   strings: m.part_strings,
   keys: m.part_keys,
   e_guitar: m.part_e_guitar,
+  rest: m.part_rest,
 };
 
 export const partLabel = (id: string) => parts[id]?.() ?? id;
@@ -23,14 +24,15 @@ const colors: Readonly<Record<string, string>> = {
   bass: "bass",
   vocals: "vocals",
   piano: "b",
-  strings: "b",
+  strings: "d",
   guitar: "c",
   e_guitar: "c",
+  drums: "rest",
+  rest: "rest",
 };
 
 /** The CSS variable a part is drawn in, from packages/tokens. */
-export const partColor = (channel: string) =>
-  channel === "mix" ? "--primary" : `--part-${colors[channel.split("/").pop() ?? ""] ?? "a"}`;
+export const partColor = (id: string) => `--part-${colors[id] ?? "a"}`;
 
 const troubles: Readonly<Record<Trouble, () => string>> = {
   engine: m.error_engine,

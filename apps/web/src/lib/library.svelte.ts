@@ -16,7 +16,6 @@ const troubleFrom = (cause: unknown): Trouble => {
 /** The songs kept in this browser, and the splits under way. */
 export class Library {
   songs = $state.raw<ReadonlyArray<Song>>([]);
-  loaded = $state(false);
   adding = $state.raw<{ readonly title: string; readonly progress: Progress } | null>(null);
   trouble = $state<Trouble | null>(null);
   engine = $state.raw<About | null>(null);
@@ -28,11 +27,12 @@ export class Library {
     } catch {
       this.trouble = "storage";
     }
-    this.loaded = true;
+    this.remember();
     try {
       this.engine = await about();
     } catch {
-      this.trouble ??= "engine";
+      // A first visit can still try the demo, so it only hears about this when adding a song.
+      if (this.songs.length > 0) this.trouble ??= "engine";
     }
   }
 
@@ -66,6 +66,7 @@ export class Library {
       for (const [name, blob] of files) stored.set(name === "mix" ? name : `song/${name}`, blob);
       await saveSong(song, stored);
       this.songs = [song, ...this.songs];
+      this.remember();
       return song.id;
     } catch (cause) {
       this.trouble = troubleFrom(cause);
@@ -117,6 +118,14 @@ export class Library {
   async remove(id: string) {
     await removeSong(id);
     this.songs = this.songs.filter((song) => song.id !== id);
+    this.remember();
+  }
+
+  /** app.html reads this before anything is drawn, to know whether to show the first-visit page. */
+  private remember() {
+    if (this.songs.length > 0) localStorage.setItem("songs", "yes");
+    else localStorage.removeItem("songs");
+    document.documentElement.classList.remove("returning");
   }
 
   private async change(id: string, edit: (song: Song) => Song, files?: ReadonlyMap<string, Blob>) {

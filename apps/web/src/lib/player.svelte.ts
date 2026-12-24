@@ -1,211 +1,223 @@
-import type { NoteMode, PartNotes, Section, Song } from "./song";
-import { shift } from "./song";
-import { readFile } from "./store";
+import { Deck, type DeckFile } from "./deck";
+import { leadOf, partsAt, type Section, sectionAt, type Song, trackOf } from "./song";
 
-export type Loop = readonly [start: number, end: number];
+export type Range = readonly [start: number, end: number];
 
-const leads = ["wind", "plucked"];
+/** Finds the address of one of a song's files: "mix", "song/bass", "70/wind". */
+export type FileAddress = (name: string) => Promise<string>;
 
-/** Names both a stored file and a row in the parts table: "mix", "song/bass", "70/wind". */
-export const channel = (owner: "song" | number, part: string) => `${owner}/${part}`;
+const fullMix = "mix";
+/** Seconds ahead to open the next split's files, so the change over is not heard as a gap. */
+const warmUp = 4;
 
-/** One song being practised. A single audio element swaps between parts at the same moment in the song. */
+/** One song being practised: where it is, which parts sound, and which part's notes are in front. */
 export class Player {
   readonly id: string;
   song!: Song;
-  hear = $state("mix");
-  start = $state<number | null>(null);
-  shown = $state.raw<ReadonlySet<string>>(new Set());
-  mode = $state<NoteMode>("line");
-  speed = $state(1);
-  span = $state(10);
-  view = $state(0);
-  loop = $state.raw<Loop | null>(null);
-  drag = $state.raw<Loop | null>(null);
   time = $state(0);
   playing = $state(false);
+  speed = $state(1);
+  loop = $state.raw<Range>([0, 0]);
+  looping = $state(false);
+  wanted = $state<string | null>(null);
+  muted = $state.raw<ReadonlySet<string>>(new Set());
+  alone = $state.raw<ReadonlySet<string>>(new Set());
+  volumes = $state.raw<Readonly<Record<string, number>>>({});
 
-  readonly section = $derived(this.song.sections.find((s) => s.start === this.start));
-  readonly notes = $derived.by(() => {
-    const found = new Map<string, PartNotes>();
-    for (const part of this.song.parts)
-      if (part.notes) found.set(channel("song", part.id), part.notes);
-    for (const part of this.section?.parts ?? [])
-      if (part.notes && this.section)
-        found.set(channel(this.section.start, part.id), shift(part.notes, this.section.start));
-    return found;
-  });
+  readonly section = $derived(sectionAt(this.song, this.time));
+  readonly parts = $derived(partsAt(this.song, this.section?.start ?? this.time));
+  readonly selected = $derived(
+    this.parts.find((p) => p.id === this.wanted && p.notes)?.id ?? leadOf(this.parts),
+  );
+  readonly tracks = $derived(
+    new Map(
+      [...new Set([this.song, ...this.song.sections].flatMap((s) => s.parts.map((p) => p.id)))].map(
+        (id) => [id, trackOf(this.song, id)],
+      ),
+    ),
+  );
 
-  private readonly audio = new Audio();
+  private readonly address: FileAddress;
   private readonly onError: () => void;
-  private offset = 0;
-  private url: string | undefined;
+  /** One deck for the quick split (null) and one for each close split, opened when first needed. */
+  private readonly decks = new Map<Section | null, Promise<Deck>>();
+  private deck: { readonly owner: Section | null; readonly deck: Deck } | null = null;
+  private moving = false;
   private frame = 0;
   private request = 0;
 
-  constructor(song: Song, onError: () => void) {
-    this.id = song.id;
-    this.song = $state.raw(song);
+  constructor(first: Song, address: FileAddress, onError: () => void) {
+    this.id = first.id;
+    this.song = $state.raw(first);
+    this.address = address;
     this.onError = onError;
-    this.start = song.sections[0]?.start ?? null;
-    this.shown = this.defaults();
-    this.audio.preload = "auto";
-    this.audio.addEventListener("play", () => {
-      this.playing = true;
-      this.follow();
-    });
-    this.audio.addEventListener("pause", () => (this.playing = false));
-    this.audio.addEventListener("ended", () => {
-      if (this.loop) void this.play();
-    });
-    // Animation frames stop in a hidden tab; this keeps loops going there.
-    this.audio.addEventListener("timeupdate", () => {
-      if (document.hidden) this.tick();
-    });
-    if (this.start !== null) this.frameSection(this.start);
-    void this.load(this.start ?? 0, false);
+    this.time = first.sections[0]?.start ?? 0;
+    this.loop = [this.time, Math.min(this.time + 8, first.duration)];
   }
 
   destroy() {
-    this.request++;
-    cancelAnimationFrame(this.frame);
-    this.audio.pause();
-    this.audio.removeAttribute("src");
-    if (this.url) URL.revokeObjectURL(this.url);
+    this.halt();
+    for (const deck of this.decks.values()) void deck.then((d) => d.destroy()).catch(() => null);
   }
 
-  async play() {
-    if (this.loop && (this.time < this.loop[0] || this.time >= this.loop[1]))
-      this.seek(this.loop[0]);
-    try {
-      await this.audio.play();
-    } catch (cause) {
-      if (!(cause instanceof DOMException && cause.name === "AbortError")) this.onError();
-    }
+  audible(id: string) {
+    return this.alone.size > 0 ? this.alone.has(id) : !this.muted.has(id);
   }
 
-  toggle() {
-    if (this.playing) this.audio.pause();
-    else void this.play();
+  volume(id: string) {
+    return this.volumes[id] ?? 1;
+  }
+
+  setVolume(id: string, volume: number) {
+    this.volumes = { ...this.volumes, [id]: volume };
+    this.balance();
+  }
+
+  toggleMute(id: string) {
+    this.muted = this.muted.symmetricDifference(new Set([id]));
+    this.balance();
+  }
+
+  toggleAlone(id: string) {
+    this.alone = this.alone.symmetricDifference(new Set([id]));
+    this.balance();
   }
 
   setSpeed(speed: number) {
     this.speed = speed;
-    this.audio.playbackRate = speed;
+    this.deck?.deck.speed(speed);
   }
 
-  setSpan(span: number) {
-    this.span = span;
-    this.view = Math.max(0, this.time - span / 4);
+  toggle() {
+    if (this.playing) this.halt();
+    else void this.play();
   }
 
-  show(id: string, on: boolean) {
-    const next = new Set(this.shown);
-    if (on) next.add(id);
-    else next.delete(id);
-    this.shown = next;
+  halt() {
+    this.request++;
+    cancelAnimationFrame(this.frame);
+    this.playing = false;
+    this.moving = false;
+    this.deck?.deck.pause();
   }
 
-  listen(id: string) {
-    this.hear = id;
-    void this.load(this.time, this.playing);
-  }
-
-  choose(start: number) {
-    const part = this.hear.split("/")[1];
-    const wasClose = this.hearing() !== undefined;
-    this.start = start;
-    this.shown = this.defaults();
-    if (wasClose)
-      this.hear =
-        part && this.section?.parts.some((p) => p.id === part) ? channel(start, part) : "mix";
-    this.frameSection(start);
-    void this.load(start, this.playing);
-  }
-
-  seek(to: number) {
-    const time = Math.max(0, Math.min(to, this.song.duration - 0.05));
-    const section = this.hearing();
-    if (section && (time < section.start || time >= section.start + section.seconds)) {
-      this.hear = "mix";
-      void this.load(time, this.playing);
-      return;
-    }
-    this.audio.currentTime = time - this.offset;
-    this.time = time;
-  }
-
-  /** The section whose close split is playing, if one is. */
-  private hearing(): Section | undefined {
-    const owner = this.hear.split("/")[0];
-    return this.song.sections.find((s) => String(s.start) === owner);
-  }
-
-  private frameSection(start: number) {
-    const seconds = this.song.sections.find((s) => s.start === start)?.seconds ?? 0;
-    this.view = start;
-    this.loop = [start, Math.min(start + seconds, this.song.duration)];
-  }
-
-  private defaults(): ReadonlySet<string> {
-    const { section, song } = this;
-    const has = (id: string) => song.parts.some((p) => p.id === id && p.notes);
-    const whole = (...ids: string[]) => ids.filter(has).map((id) => channel("song", id));
-    if (!section) return new Set(whole("other", "bass"));
-    const close = section.parts.map((p) => p.id);
-    const lead = leads.filter((id) => close.includes(id));
-    const chosen = lead.length > 0 ? lead : close.slice(0, 1);
-    return new Set([...chosen.map((id) => channel(section.start, id)), ...whole("bass")]);
-  }
-
-  private async load(at: number, playing: boolean) {
+  async play() {
     const request = ++this.request;
-    const section = this.hearing();
-    let time = at;
-    if (section) {
-      const end = section.start + section.seconds;
-      if (time < section.start || time >= end - 0.05) time = section.start;
-      if (!this.loop || this.loop[0] < section.start || this.loop[1] > end)
-        this.loop = [section.start, end];
-    }
-    const blob = await readFile(this.id, this.hear).catch(() => undefined);
-    if (request !== this.request) return;
-    if (!blob) {
+    this.playing = true;
+    this.moving = false;
+    const [from, to] = this.loop;
+    if (this.looping && (this.time < from || this.time >= to)) this.time = from;
+    if (this.time >= this.song.duration - 0.1) this.time = 0;
+    try {
+      await this.start(request, this.time);
+    } catch {
+      if (request !== this.request) return;
+      this.halt();
       this.onError();
+    }
+  }
+
+  /** Goes there and keeps playing if it was. Leaving the loop switches it off. */
+  seek(to: number) {
+    this.time = Math.max(0, Math.min(to, this.song.duration));
+    const [start, end] = this.loop;
+    if (this.time < start - 0.05 || this.time > end + 0.05) this.looping = false;
+    if (this.playing) void this.play();
+  }
+
+  repeat(range: Range) {
+    this.loop = range;
+    this.looping = true;
+    if (this.time >= range[0] && this.time < range[1]) return;
+    this.time = range[0];
+    if (this.playing) void this.play();
+  }
+
+  toggleLoop() {
+    if (this.looping) this.looping = false;
+    else this.repeat(this.loop);
+  }
+
+  /** Parts of an untouched mix come from the song itself, which sounds better than adding them up. */
+  private balance() {
+    const ids = this.parts.map((p) => p.id);
+    const untouched = ids.every((id) => this.audible(id) && this.volume(id) === 1);
+    this.deck?.deck.mix((id) => {
+      if (id === fullMix) return untouched ? 1 : 0;
+      return !untouched && this.audible(id) ? this.volume(id) ** 2 : 0;
+    });
+  }
+
+  private open(owner: Section | null) {
+    const opened = this.decks.get(owner);
+    if (opened) return opened;
+    const file = async (id: string, name: string, offset: number): Promise<DeckFile> => ({
+      id,
+      src: await this.address(name),
+      offset,
+    });
+    const deck = Promise.all([
+      file(fullMix, fullMix, 0),
+      ...(owner ?? this.song).parts.map(({ id }) =>
+        file(id, `${owner?.start ?? "song"}/${id}`, owner?.start ?? 0),
+      ),
+    ]).then(
+      (files) =>
+        new Deck(
+          files,
+          () => this.tick(),
+          () => this.ended(),
+        ),
+    );
+    deck.catch(() => this.decks.delete(owner));
+    this.decks.set(owner, deck);
+    return deck;
+  }
+
+  private async start(request: number, time: number) {
+    const owner = sectionAt(this.song, time) ?? null;
+    const deck = await this.open(owner);
+    if (request !== this.request) return;
+    if (this.deck?.deck !== deck) this.deck?.deck.pause();
+    this.deck = { owner, deck };
+    deck.speed(this.speed);
+    await deck.cue(time);
+    if (request !== this.request) return;
+    this.balance();
+    await deck.play();
+    if (request !== this.request) {
+      if (!this.playing) deck.pause();
       return;
     }
-    this.offset = section?.start ?? 0;
-    if (this.url) URL.revokeObjectURL(this.url);
-    this.url = URL.createObjectURL(blob);
-    this.audio.src = this.url;
-    this.audio.currentTime = time - this.offset;
-    this.audio.playbackRate = this.speed;
-    this.time = time;
-    this.keepInView();
-    if (playing) await this.play();
+    this.moving = true;
+    this.follow();
+  }
+
+  private ended() {
+    if (this.looping) return void this.play();
+    this.halt();
+    this.time = this.song.duration;
   }
 
   private follow() {
     cancelAnimationFrame(this.frame);
     const step = () => {
-      if (!this.playing) return;
       this.tick();
-      this.frame = requestAnimationFrame(step);
+      if (this.moving) this.frame = requestAnimationFrame(step);
     };
     this.frame = requestAnimationFrame(step);
   }
 
   private tick() {
-    this.time = this.offset + this.audio.currentTime;
-    if (this.loop && !this.drag && (this.time >= this.loop[1] || this.time < this.loop[0] - 0.2)) {
-      this.audio.currentTime = this.loop[0] - this.offset;
-      this.time = this.loop[0];
+    if (!this.moving || !this.deck) return;
+    this.time = this.deck.deck.time;
+    const [from, to] = this.loop;
+    if (this.looping && this.time >= to) this.time = from;
+    else {
+      const ahead = sectionAt(this.song, this.time + warmUp) ?? null;
+      if (!this.looping && !this.decks.has(ahead)) void this.open(ahead).catch(() => null);
+      if ((this.section ?? null) === this.deck.owner) return;
     }
-    this.keepInView();
-  }
-
-  private keepInView() {
-    if (this.drag || (this.time >= this.view && this.time < this.view + this.span)) return;
-    this.view = this.loop && this.loop[1] - this.loop[0] <= this.span ? this.loop[0] : this.time;
+    void this.play();
   }
 }

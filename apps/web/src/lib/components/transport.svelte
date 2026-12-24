@@ -1,58 +1,55 @@
 <script lang="ts">
-  import { Button } from "#lib/components/ui/button/index.js";
   import { m } from "#lib/paraglide/messages.js";
   import type { Player } from "#lib/player.svelte.js";
   import { clock } from "#lib/song.js";
+  import Icon from "./icon.svelte";
 
   let { player }: { player: Player } = $props();
 </script>
 
-<div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-muted-foreground">
-  <Button class="min-w-22" onclick={() => player.toggle()}>
-    {player.playing ? m.pause() : m.play()}
-  </Button>
-  <output class="min-w-26 text-foreground tabular-nums">
-    {clock(player.time)} / {clock(player.song.duration)}
+<div class="mt-2 flex items-center gap-1.5 @2xl:gap-3.5">
+  <button
+    type="button"
+    class="grid size-12 shrink-0 place-items-center @2xl:size-13 rounded-full bg-primary text-primary-foreground transition-transform hover:bg-primary/90 active:scale-95"
+    aria-label={player.playing ? m.pause() : m.play()}
+    onclick={() => player.toggle()}
+  >
+    <Icon name={player.playing ? "pause" : "play"} class="size-6" />
+  </button>
+  <button
+    type="button"
+    class="grid h-11 w-9 shrink-0 place-items-center rounded-lg hover:bg-muted"
+    aria-label={m.to_start()}
+    title={m.to_start()}
+    onclick={() => player.seek(player.looping ? player.loop[0] : 0)}
+  >
+    <Icon name="start" />
+  </button>
+  <output class="text-base font-medium tabular-nums">
+    {clock(player.time)}
+    <span class="hidden font-normal text-muted-foreground @2xl:inline">
+      / {clock(player.song.duration)}
+    </span>
   </output>
-  <label class="flex items-center gap-2">
-    {m.notes()}
-    <select class="control" bind:value={player.mode}>
-      <option value="line">{m.one_line()}</option>
-      <option value="all">{m.all_notes()}</option>
-    </select>
-  </label>
-  <label class="flex items-center gap-2">
-    {m.speed()}
-    <select
-      class="control"
-      value={player.speed}
-      onchange={(event) => player.setSpeed(Number(event.currentTarget.value))}
-    >
-      {#each [0.5, 0.65, 0.8, 1] as speed (speed)}
-        <option value={speed}>{speed * 100}%</option>
-      {/each}
-    </select>
-  </label>
-  <label class="flex items-center gap-2">
-    {m.view()}
-    <select
-      class="control"
-      value={player.span}
-      onchange={(event) => player.setSpan(Number(event.currentTarget.value))}
-    >
-      {#each [5, 10, 20, 40] as span (span)}
-        <option value={span}>{m.seconds_short({ count: span })}</option>
-      {/each}
-    </select>
-  </label>
-  <span class="flex min-h-9 items-center gap-3">
-    {#if player.loop}
-      {m.looping({ from: clock(player.loop[0]), to: clock(player.loop[1]) })}
-      <Button variant="outline" size="sm" onclick={() => (player.loop = null)}>
-        {m.clear_loop()}
-      </Button>
-    {:else}
-      {m.loop_hint()}
-    {/if}
-  </span>
+  <div class="ml-auto flex rounded-lg bg-muted p-0.75" role="group" aria-label={m.speed()}>
+    {#each [0.5, 0.75, 1] as speed (speed)}
+      <button
+        type="button"
+        class="h-9.5 rounded-md px-1.5 text-[0.8125rem] font-medium text-muted-foreground tabular-nums aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-xs @2xl:px-3 @2xl:text-sm"
+        aria-pressed={player.speed === speed}
+        onclick={() => player.setSpeed(speed)}>{speed * 100}%</button
+      >
+    {/each}
+  </div>
+  <button
+    type="button"
+    class="flex h-11 shrink-0 items-center gap-2 rounded-lg bg-muted px-3 text-sm font-medium hover:bg-secondary aria-pressed:bg-primary aria-pressed:text-primary-foreground @2xl:px-3.5"
+    aria-pressed={player.looping}
+    aria-label={m.loop()}
+    title={m.loop_hint()}
+    onclick={() => player.toggleLoop()}
+  >
+    <Icon name="loop" />
+    <span class="hidden @2xl:inline">{m.loop()}</span>
+  </button>
 </div>

@@ -11,6 +11,7 @@
         const apply = () => document.documentElement.classList.toggle("dark", dark.matches);
         apply();
         dark.addEventListener("change", apply);
+        if (localStorage.getItem("songs")) document.documentElement.classList.add("returning");
       }
     </script>
     %sveltekit.head%

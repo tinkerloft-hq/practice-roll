@@ -30,3 +30,40 @@
     @apply h-9 rounded-md border bg-card px-2 text-sm font-medium text-foreground hover:bg-secondary;
   }
 }
+
+/* Someone with songs should not see the first-visit page flash by while their songs load. */
+.returning .first-visit {
+  display: none;
+}
+
+.busy {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+}
+.busy::after {
+  content: "";
+  position: absolute;
+  inset: 0 60% 0 0;
+  border-radius: 2px;
+  background: var(--primary);
+  animation: busy 1.6s ease-in-out infinite;
+}
+@keyframes busy {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .busy::after {
+    inset: 0;
+    animation: none;
+    opacity: 0.5;
+  }
+}

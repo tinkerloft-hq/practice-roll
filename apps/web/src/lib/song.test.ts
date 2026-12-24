@@ -1,5 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { clock, fromHome, homeOf, shift, spell, titleFrom, type Scale } from "./song";
+import {
+  clock,
+  fromHome,
+  homeOf,
+  leadOf,
+  nextSplit,
+  type Note,
+  type Part,
+  partsAt,
+  type Scale,
+  type Song,
+  spell,
+  titleFrom,
+  trackOf,
+} from "./song";
 
 const scale: Scale = {
   notes: [1, 4, 6, 8, 11],
@@ -41,8 +55,56 @@ describe("text and time", () => {
     expect(titleFrom("03 - Lemelkam Honelign.mp3")).toBe("Lemelkam Honelign");
     expect(titleFrom(".mp3")).toBe("Untitled");
   });
-  it("formats and shifts seconds", () => {
+  it("formats seconds", () => {
     expect(clock(65.9)).toBe("1:05");
-    expect(shift({ line: [[0, 1, 60]], all: [] }, 70).line).toEqual([[70, 71, 60]]);
+  });
+});
+
+const part = (id: string, level: number, ...line: Note[]): Part => ({
+  id,
+  level,
+  notes: { line, all: line },
+});
+
+describe("close splits", () => {
+  const song: Song = {
+    id: "a",
+    title: "A",
+    added: 0,
+    home: null,
+    duration: 60,
+    scale: null,
+    parts: [part("vocals", -6), part("bass", -9, [5, 6, 40], [12, 13, 41], [31, 32, 42])],
+    sections: [
+      {
+        start: 10,
+        seconds: 20,
+        parts: [part("wind", -12), part("plucked", -8), part("bass", -9, [1, 2, 43])],
+      },
+      { start: 20, seconds: 20, parts: [part("bass", -9, [5, 6, 44], [15, 16, 45])] },
+    ],
+  };
+
+  it("replace the quick notes where there is one, without doubling an overlap", () => {
+    expect(trackOf(song, "bass")).toEqual([
+      [5, 6, 40],
+      [11, 12, 43],
+      [35, 36, 45],
+    ]);
+  });
+  it("bring their own parts", () => {
+    expect(partsAt(song, 9).map((p) => p.id)).toEqual(["vocals", "bass"]);
+    expect(partsAt(song, 10).map((p) => p.id)).toEqual(["wind", "plucked", "bass"]);
+  });
+  it("lead with the louder of horns and plucked strings", () => {
+    expect(leadOf(partsAt(song, 10))).toBe("plucked");
+    expect(leadOf(song.parts)).toBe("vocals");
+    expect(leadOf([])).toBeUndefined();
+  });
+  it("continue after what is split, without running past the song", () => {
+    expect(nextSplit(song, 3, 10)).toBe(0);
+    expect(nextSplit(song, 12, 10)).toBe(40);
+    expect(nextSplit(song, 57, 10)).toBe(50);
+    expect(nextSplit({ ...song, duration: 40 }, 12, 10)).toBeNull();
   });
 });

@@ -63,4 +63,9 @@ Lefthook formats and lints staged files on commit and runs sherif on push.
 - **Mobile:** EAS Build and EAS Update. Set `EXPO_PUBLIC_*` in EAS environment variables.
 - **Polar webhooks:** point them at `<api>/api/auth/polar/webhooks` and set `POLAR_WEBHOOK_SECRET`.
 
+## Credits
+
+- Demo song in `apps/web/src/lib/assets/demo`: "Long Stroll" by Kevin MacLeod (incompetech.com), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), shortened and split into parts.
+- Piano notes in `apps/web/src/lib/assets/piano`: Salamander Grand Piano by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), shortened. The file names are MIDI note numbers.
+
 See [docs/decisions.md](docs/decisions.md) for why the stack looks like this.

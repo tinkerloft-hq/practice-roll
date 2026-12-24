@@ -1,7 +1,11 @@
-type Note = readonly [start: number, end: number, midi: number, strength?: number, faint?: number];
-export type NoteMode = "line" | "all";
-
-export interface PartNotes {
+export type Note = readonly [
+  start: number,
+  end: number,
+  midi: number,
+  strength?: number,
+  faint?: number,
+];
+interface PartNotes {
   readonly line: ReadonlyArray<Note>;
   readonly all: ReadonlyArray<Note>;
 }
@@ -24,6 +28,8 @@ export interface Scale {
 
 export interface SongSplit {
   readonly duration: number;
+  /** Loudness along the song, 0 to 1. Missing on songs split before 25 December 2026. */
+  readonly shape?: ReadonlyArray<number>;
   /** Null when nothing in the song has a pitch. */
   readonly scale: Scale | null;
   readonly parts: ReadonlyArray<Part>;
@@ -68,9 +74,47 @@ export const titleFrom = (fileName: string) =>
     .trim()
     .slice(0, 120) || "Untitled";
 
-/** Section notes are counted from the start of the section; the roll wants song time. */
-export const shift = (notes: PartNotes, by: number): PartNotes => {
-  const move = (list: ReadonlyArray<Note>) =>
-    list.map(([start, end, ...rest]): Note => [start + by, end + by, ...rest]);
-  return { line: move(notes.line), all: move(notes.all) };
+export const sectionAt = (song: Song, time: number) =>
+  song.sections.find(({ start, seconds }) => time >= start && time < start + seconds);
+
+/** Parts of a close split also hold what is left over, so either list adds up to the whole song. */
+export const partsAt = (song: Song, time: number) => sectionAt(song, time)?.parts ?? song.parts;
+
+/** One part's melody in song time. Inside a close split its cleaner notes replace the quick ones. */
+export const trackOf = (song: Song, id: string): ReadonlyArray<Note> => {
+  const line = (parts: ReadonlyArray<Part>) => parts.find((p) => p.id === id)?.notes?.line ?? [];
+  const quick = line(song.parts).filter(([start]) => !sectionAt(song, start));
+  const close = song.sections.flatMap((section) =>
+    line(section.parts)
+      .map(([start, end, ...rest]): Note => [start + section.start, end + section.start, ...rest])
+      .filter(([start]) => sectionAt(song, start) === section),
+  );
+  return [...quick, ...close].toSorted((a, b) => a[0] - b[0]);
+};
+
+const leads = new Set(["wind", "plucked"]);
+
+/** The part a player most likely came for: horns or plucked strings, whichever is louder. */
+export const leadOf = (parts: ReadonlyArray<Part>) => {
+  const readable = parts.filter((p) => p.notes);
+  const loudest = (list: ReadonlyArray<Part>) => list.toSorted((a, b) => b.level - a.level)[0];
+  return (
+    loudest(readable.filter((p) => leads.has(p.id))) ??
+    readable.find((p) => p.id === "vocals") ??
+    readable[0]
+  )?.id;
+};
+
+/** Where the next close split should start: at this moment, or after what is already split. */
+export const nextSplit = (song: Song, time: number, seconds: number) => {
+  let start = Math.floor(Math.min(time, song.duration));
+  for (let taken = sectionAt(song, start); taken; taken = sectionAt(song, start))
+    start = Math.ceil(taken.start + taken.seconds);
+  if (start >= song.duration - 1) return null;
+  const after = song.sections.find((s) => s.start > start)?.start ?? Math.floor(song.duration);
+  const before = Math.max(
+    0,
+    ...song.sections.map((s) => Math.ceil(s.start + s.seconds)).filter((end) => end <= start),
+  );
+  return Math.max(before, Math.min(start, after - seconds));
 };
