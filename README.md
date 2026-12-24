@@ -10,7 +10,7 @@ Built from the [Tinkerloft starter](https://github.com/tinkerloft-hq/starter).
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | `apps/engine`     | Python service that splits songs and reads notes. Runs on a laptop or as a Hugging Face ZeroGPU Space. See its [README](apps/engine/README.md). |
 | `apps/api`        | Effect 4 HTTP API on Node 24 (runs TypeScript directly, no build). Better Auth, Polar, Resend, OpenRouter, R2, Sentry, Axiom.                   |
-| `apps/web`        | SvelteKit 3 on Cloudflare Workers. shadcn-svelte, Tailwind 4, Paraglide, PostHog, Sentry.                                                       |
+| `apps/web`        | SvelteKit 3, built to static files. shadcn-svelte, Tailwind 4, Paraglide, PostHog, Sentry.                                                      |
 | `apps/mobile`     | Expo SDK 58 with Expo Router, Uniwind, React Native Reusables, Paraglide, PostHog, Sentry.                                                      |
 | `packages/domain` | The API contract (`HttpApi` + schemas) and a typed client that web and mobile share.                                                            |
 | `packages/db`     | Drizzle schema, migrations, and a PGlite test database.                                                                                         |
@@ -40,7 +40,7 @@ The API and mobile app aren't used yet. To run them, copy their `.env.example` f
 | --------------------------------- | ------------------------------------------------------------------------- |
 | `bun check`                       | Typecheck every package (svelte-check for web, `bun check` elsewhere)     |
 | `bun run test`                    | `bun test` in each package. API tests run against PGlite, so no Docker    |
-| `bun run build`                   | Build web for Cloudflare                                                  |
+| `bun run build`                   | Build web into `apps/web/build`                                           |
 | `bun lint`                        | Lint with type-aware rules (config in `.oxlintrc.json` and `bunfig.toml`) |
 | `bun fmt`                         | Format everything, `.svelte` files included (config in `bunfig.toml`)     |
 | `bun run knip` / `bun run sherif` | Unused code and dependencies / monorepo consistency                       |
@@ -57,7 +57,8 @@ Lefthook formats and lints staged files on commit and runs sherif on push.
 
 ## Deploying
 
-- **Web:** `bun run --filter @practice-roll/web deploy` (Wrangler). Set the `PUBLIC_*` variables in the Worker's settings.
+- **Web:** push to `main`. `practice-roll-web-deploy.timer` on `hostinger-apps` checks every minute, builds the `Dockerfile` and starts the new container, going back to the old one if it isn't healthy. A commit that fails is skipped until the next push; read why with `ssh vpsadmin@hostinger-apps journalctl -u practice-roll-web-deploy -n 50`. The box runs its own copies of `deploy/{compose.yaml,deploy}` in `/opt/stack/apps/practice-roll-web` and of the units in `/etc/systemd/system`, so copy them over after changing them. The engine it uses is `PUBLIC_ENGINE_URL` in the `Dockerfile`.
+- **Engine:** see its [README](apps/engine/README.md).
 - **API:** any host with Node 24 and Postgres: `bun install --production --filter @practice-roll/api` and then `node apps/api/src/main.ts`. Put web and API on subdomains of the same site (`app.example.com` and `api.example.com`) so Better Auth's cookies are first-party, and set `WEB_ORIGINS` and `BETTER_AUTH_URL` to match.
 - **Mobile:** EAS Build and EAS Update. Set `EXPO_PUBLIC_*` in EAS environment variables.
 - **Polar webhooks:** point them at `<api>/api/auth/polar/webhooks` and set `POLAR_WEBHOOK_SECRET`.

@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Builds and starts the site when main has a commit that isn't live yet.
+# practice-roll-web-deploy.timer runs it every minute as vpsadmin.
+set -euo pipefail
+
+app=/opt/stack/apps/practice-roll-web
+cd "$app"
+
+exec 9>"$app/.deploy.lock"
+flock -n 9 || exit 0
+
+git -C src fetch --quiet origin main
+want=$(git -C src rev-parse origin/main)
+short=${want:0:12}
+
+[[ $want == "$(cat .deployed 2>/dev/null)" ]] && exit 0
+# A commit that failed once isn't retried every minute; the next push is.
+[[ $want == "$(cat .failed 2>/dev/null)" ]] && exit 0
+
+fail() {
+	echo "deploy of $short failed: $1" >&2
+	echo "$want" >.failed
+	exit 1
+}
+
+echo "deploying $short"
+git -C src checkout --quiet --force --detach "$want"
+
+docker build --quiet --tag "practice-roll-web:$short" src >/dev/null || fail "build"
+
+previous=$(docker image inspect --format '{{.Id}}' practice-roll-web:current 2>/dev/null || true)
+docker tag "practice-roll-web:$short" practice-roll-web:current
+if ! docker compose up --detach --wait --wait-timeout 60 >/dev/null; then
+	if [[ -n $previous ]]; then
+		docker tag "$previous" practice-roll-web:current
+		docker compose up --detach --wait --wait-timeout 60 >/dev/null || true
+	fi
+	fail "the new container didn't become healthy, rolled back"
+fi
+
+echo "$want" >.deployed
+rm -f .failed
+echo "deployed $short"
+
+docker image ls --format '{{.CreatedAt}}\t{{.Tag}}' practice-roll-web |
+	grep -v -e $'\tcurrent$' -e $'\t'"$short"'$' |
+	sort -r | tail -n +5 | cut -f2 |
+	xargs -r -I{} docker image rm --force "practice-roll-web:{}" >/dev/null 2>&1 || true

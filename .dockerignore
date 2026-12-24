@@ -1,0 +1,16 @@
+.git
+apps/engine/*
+!apps/engine/package.json
+**/node_modules
+**/.svelte-kit
+**/.turbo
+**/.expo
+**/.wrangler
+**/build
+**/dist
+**/coverage
+**/paraglide
+**/.env
+**/.env.*
+!**/.env.example
+**/.DS_Store
