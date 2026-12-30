@@ -7,6 +7,29 @@ from . import basic_pitch
 HOP = .02
 PLUCKED = dict(onset=.35, frame=.2, shortest_ms=45, lowest_hz=70)
 HELD = dict(shortest_ms=80)
+AGREE, OFF = .8, 10     # how alike the pieces of a song must be tuned, and the least cents worth correcting
+
+
+def tuning(audio, rate, seconds=10, pieces=12):
+    """How many cents the whole recording sits above A 440, from -50 to 50, or 0 when its pieces don't agree.
+
+    Old tapes and records often run fast or slow, and notes between two keys get misread.
+    """
+    size = min(seconds * rate, audio.shape[1])
+    found = []
+    for a in np.unique(np.linspace(0, audio.shape[1] - size, pieces).astype(int)):
+        y = librosa.resample(np.asarray(audio[:, a:a + size], np.float32).mean(0), orig_sr=rate, target_sr=basic_pitch.RATE)
+        if np.abs(y).max() > 1e-3:
+            found.append(100 * librosa.estimate_tuning(y=y, sr=basic_pitch.RATE, n_fft=8192))
+    if not found:
+        return 0
+    mean = np.exp(2j * np.pi * np.array(found) / 100).mean()           # a circle: 50 cents sharp and 50 flat are the same place
+    if abs(mean) < AGREE:
+        return 0
+    middle = np.angle(mean) / (2 * np.pi) * 100
+    cents = middle + np.median((np.array(found) - middle + 50) % 100 - 50)
+    cents = round(float((cents + 50) % 100 - 50))
+    return cents if abs(cents) >= OFF else 0
 
 
 def loudness(y, notes):
@@ -36,9 +59,13 @@ def faint(y, notes):
     return [bool(n[3] < .5 or db < -12) for n, db in zip(notes, loudness(y, notes))]
 
 
-def read(audio, rate, plucked=False, doubt=False):
-    """audio [channels, samples] -> {"all": [[start, end, midi, strength, faint]], "line": [[start, end, midi]]}."""
-    y = librosa.resample(np.asarray(audio, np.float32).mean(0), orig_sr=rate, target_sr=basic_pitch.RATE)
+def read(audio, rate, plucked=False, doubt=False, sharp=0):
+    """audio [channels, samples] -> {"all": [[start, end, midi, strength, faint]], "line": [[start, end, midi]]}.
+
+    `sharp` is how many cents the recording sits above A 440. It is read that much slower, so its notes land on the keys.
+    """
+    slower = 2 ** (sharp / 1200)
+    y = librosa.resample(np.asarray(audio, np.float32).mean(0), orig_sr=rate, target_sr=basic_pitch.RATE * slower)
     floor = np.sqrt(np.mean(y**2)) * 10 ** (-30 / 20)                  # drops notes imagined during silence
     attacks = librosa.onset.onset_detect(y=y, sr=basic_pitch.RATE, units="time")
     notes = []
@@ -48,7 +75,8 @@ def read(audio, rate, plucked=False, doubt=False):
             notes.append([s, e, n, v])
     notes = join(notes, attacks)
     marks = faint(y, notes) if doubt else [False] * len(notes)
-    return {"all": [[round(s, 3), round(e, 3), n, round(v, 2), int(f)] for (s, e, n, v), f in zip(notes, marks)], "line": melody(notes, attacks)}
+    return {"all": [[round(s / slower, 3), round(e / slower, 3), n, round(v, 2), int(f)] for (s, e, n, v), f in zip(notes, marks)],
+            "line": [[round(s / slower, 2), round(e / slower, 2), n] for s, e, n in melody(notes, attacks)]}
 
 
 def join(notes, attacks, gap=.06, near=.05):
