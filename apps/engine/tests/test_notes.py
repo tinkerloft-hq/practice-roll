@@ -44,3 +44,29 @@ def test_join_keeps_a_cut_only_at_an_attack():
     held = [[0., 1., 60, .5], [1.02, 2., 60, .6]]
     assert notes.join(held, np.array([])) == [[0., 2., 60, .6]]
     assert len(notes.join(held, np.array([1.02]))) == 2
+
+
+SCALE = [(m, .5) for m in (60, 62, 64, 67, 69)] * 8
+
+
+def off(cents, events=SCALE):
+    return tune(*((m + cents / 100, s) for m, s in events))
+
+
+def test_tuning_measures_a_recording_that_runs_fast_or_slow():
+    assert abs(notes.tuning(off(30), RATE) - 30) <= 3
+    assert abs(notes.tuning(off(-30), RATE) + 30) <= 3
+
+
+def test_tuning_leaves_a_recording_alone_when_unsure():
+    assert notes.tuning(off(5), RATE) == 0
+    assert notes.tuning(np.concatenate([off(-25), off(25)], 1), RATE) == 0
+    assert notes.tuning(np.zeros((2, RATE)), RATE) == 0
+
+
+def test_an_off_pitch_recording_reads_on_the_right_keys_and_times():
+    events = [(None, 0), (69.45, .6), (None, 0), (71.45, .6), (None, 0), (76.45, .6)]
+    heard = notes.read(tune(*events), RATE, sharp=45)
+    assert [n for *_, n in heard["line"]] == [69, 71, 76]
+    assert np.allclose([s for s, *_ in heard["line"]], [.25, 1.1, 1.95], atol=.06)
+    assert np.allclose([s for s, *_ in heard["all"]][:1], [.25], atol=.06)

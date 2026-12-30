@@ -1,6 +1,6 @@
 import numpy as np
 
-from practice_roll import audio, jobs
+from practice_roll import audio, jobs, notes
 
 
 def test_section_parts_add_up_to_the_song(tmp_path, monkeypatch):
@@ -19,3 +19,14 @@ def test_section_parts_add_up_to_the_song(tmp_path, monkeypatch):
 def test_shape_follows_the_loudness():
     x = np.concatenate([np.zeros(1000), np.ones(1000)])[None]
     assert audio.shape(x, 4) == [0, 0, 1, 1]
+
+
+def test_a_section_is_tuned_like_the_whole_song(tmp_path, monkeypatch):
+    whole, cut = np.full((2, audio.RATE * 3), .1, "f4"), np.full((2, audio.RATE), .1, "f4")
+    monkeypatch.setattr(audio, "decode", lambda path, *a: cut if a else whole)
+    monkeypatch.setattr(audio, "encode", lambda *a: None)
+    monkeypatch.setattr(notes, "tuning", lambda x, rate: 30 if x is whole else 0)
+    used = []
+    monkeypatch.setattr(notes, "read", lambda *a: used.append(a[-1]))
+    jobs.section("song", 1, 1, tmp_path, lambda m: {"wind": cut})
+    assert used == [30]

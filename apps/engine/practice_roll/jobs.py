@@ -12,7 +12,7 @@ UNPITCHED = {"drums", "rest"}
 PLUCKED = {"guitar", "plucked", "e_guitar"}
 
 
-def _parts(stems, mix, order, quietest, folder, doubt=(), rest=False):
+def _parts(stems, mix, order, quietest, folder, sharp, doubt=(), rest=False):
     levels = {k: audio.level(stems[k], mix) for k in order if k in stems}
     heard = [k for k in order if levels.get(k, -99) > quietest]
     if rest:
@@ -23,7 +23,7 @@ def _parts(stems, mix, order, quietest, folder, doubt=(), rest=False):
 
     def one(k):
         audio.encode(stems[k], folder / f"{k}.m4a")
-        return None if k in UNPITCHED else notes.read(stems[k], audio.RATE, k in PLUCKED, k in doubt)
+        return None if k in UNPITCHED else notes.read(stems[k], audio.RATE, k in PLUCKED, k in doubt, sharp)
 
     with ThreadPoolExecutor(3) as pool:
         found = list(pool.map(one, heard))
@@ -36,7 +36,7 @@ def song(path, folder, splitter):
     if seconds > audio.LONGEST:
         raise ValueError("too_long")
     folder = Path(folder)
-    parts = _parts(splitter(mix), mix, SONG_PARTS, -28, folder)
+    parts = _parts(splitter(mix), mix, SONG_PARTS, -28, folder, notes.tuning(mix, audio.RATE))
     audio.encode(mix, folder / "mix.m4a", 192)
     read = {p["id"]: p["notes"] for p in parts if p["notes"]}
     scale = theory.analyse({k: n["all"] for k, n in read.items()}, {k: n["line"] for k, n in read.items()}, "bass" in read, seconds)
@@ -47,5 +47,6 @@ def section(path, start, seconds, folder, splitter):
     mix = audio.decode(path, start, seconds)
     if mix.shape[1] < audio.RATE:
         raise ValueError("too_short")
+    sharp = notes.tuning(audio.decode(path), audio.RATE)               # from the whole song, so every section gets the same answer
     return {"start": start, "seconds": round(mix.shape[1] / audio.RATE, 2),
-            "parts": _parts(splitter(mix), mix, SECTION_PARTS, -25, Path(folder), doubt=("wind",), rest=True)}
+            "parts": _parts(splitter(mix), mix, SECTION_PARTS, -25, Path(folder), sharp, doubt=("wind",), rest=True)}
