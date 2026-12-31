@@ -19,7 +19,7 @@ export default defineConfig({
       project: "../../packages/i18n/project.inlang",
       outdir: "./src/lib/paraglide",
       emitTsDeclarations: true,
-      strategy: ["url", "cookie", "preferredLanguage", "baseLocale"],
+      strategy: ["baseLocale"],
     }),
   ],
 });

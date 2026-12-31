@@ -1,7 +1,4 @@
 <script lang="ts">
-  import type { Path } from "$app/types";
-  import { resolve } from "$app/paths";
-  import { page } from "$app/state";
   import { onMount } from "svelte";
   import Adding from "#lib/components/adding.svelte";
   import Icon from "#lib/components/icon.svelte";
@@ -13,7 +10,6 @@
   import { troubleText } from "#lib/labels.js";
   import { Library } from "#lib/library.svelte.js";
   import { m } from "#lib/paraglide/messages.js";
-  import { getLocale, locales, localizeHref } from "#lib/paraglide/runtime.js";
   import type { FileAddress } from "#lib/player.svelte.js";
   import type { Song } from "#lib/song.js";
   import { readFile } from "#lib/store.js";
@@ -128,20 +124,7 @@
   <div class="mx-auto max-w-304 px-4 sm:px-8">
     <header class="flex h-18 items-center gap-2.5">
       <Logo />
-      <span class="mr-auto font-heading text-lg font-semibold">{m.app_name()}</span>
-      <nav class="flex text-sm" aria-label={m.language()}>
-        {#each locales as locale (locale)}
-          <a
-            href={resolve(localizeHref(page.url.pathname, { locale }) as Path)}
-            data-sveltekit-reload
-            aria-current={locale === getLocale() || undefined}
-            class={[
-              "grid h-10 place-items-center rounded-md px-3 hover:bg-muted",
-              locale === getLocale() ? "font-medium" : "text-muted-foreground",
-            ]}>{locale === "am" ? "አማርኛ" : "English"}</a
-          >
-        {/each}
-      </nav>
+      <span class="font-heading text-lg font-semibold">{m.app_name()}</span>
     </header>
 
     <main class="grid grid-cols-[minmax(0,1fr)] gap-10 pt-4 pb-20 sm:gap-14 sm:pt-8">

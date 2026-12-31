@@ -14,7 +14,7 @@ Built from the [Tinkerloft starter](https://github.com/tinkerloft-hq/starter).
 | `apps/mobile`     | Expo SDK 58 with Expo Router, Uniwind, React Native Reusables, Paraglide, PostHog, Sentry.                                                      |
 | `packages/domain` | The API contract (`HttpApi` + schemas) and a typed client that web and mobile share.                                                            |
 | `packages/db`     | Drizzle schema, migrations, and a PGlite test database.                                                                                         |
-| `packages/i18n`   | Paraglide messages (`en`, `am`), compiled separately for web and mobile.                                                                        |
+| `packages/i18n`   | Paraglide messages (English only), compiled separately for web and mobile.                                                                      |
 | `packages/tokens` | Design tokens in `tokens.json`, built into `web.css` (shadcn variables) and `native.css` (Uniwind themes).                                      |
 | `packages/config` | Shared tsconfig.                                                                                                                                |
 

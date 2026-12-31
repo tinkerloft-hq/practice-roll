@@ -13,7 +13,7 @@
     "prepare": "bun run i18n && (svelte-kit sync || echo '')",
     "check": "bun run i18n && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "test": "bun test --pass-with-no-tests src",
-    "i18n": "paraglide-js compile --project ../../packages/i18n/project.inlang --outdir ./src/lib/paraglide --strategy url cookie preferredLanguage baseLocale"
+    "i18n": "paraglide-js compile --project ../../packages/i18n/project.inlang --outdir ./src/lib/paraglide --strategy baseLocale"
   },
   "dependencies": {
     "@gradio/client": "catalog:",

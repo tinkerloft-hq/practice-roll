@@ -9,8 +9,8 @@
 @plugin '@tailwindcss/typography';
 
 @theme inline {
-  --font-sans: "Figtree Variable", "Noto Sans Ethiopic", sans-serif;
-  --font-heading: "Instrument Sans Variable", "Noto Sans Ethiopic", sans-serif;
+  --font-sans: "Figtree Variable", sans-serif;
+  --font-heading: "Instrument Sans Variable", sans-serif;
 }
 
 @layer base {
