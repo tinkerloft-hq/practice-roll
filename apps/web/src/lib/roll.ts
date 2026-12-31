@@ -332,10 +332,13 @@ export const drawOverview = (canvas: HTMLCanvasElement, player: Player, { of }: 
   ink.fillRect(Math.min(width - 2, Math.max(0, x(time) - 1)), 0, 2, height);
 };
 
-/** Forty seconds from the middle of a song, for its card. The whole song would be a blur. */
+/**
+ * Forty seconds of notes from the middle of a song, for its card. The whole song would be a blur.
+ * Songs split on this computer have no notes, so they show how loud the song is instead.
+ */
 export const drawPreview = (
   canvas: HTMLCanvasElement,
-  { duration }: Song,
+  { duration, shape }: Song,
   tracks: ReadonlyArray<readonly [id: string, notes: ReadonlyArray<Note>]>,
   { of }: Colors,
 ) => {
@@ -348,6 +351,11 @@ export const drawPreview = (
     ([id, notes]) => [id, notes.filter((n) => n[1] > from && n[0] < from + seconds)] as const,
   );
   const pitches = shown.flatMap(([, notes]) => notes.map((n) => n[2])).toSorted((a, b) => a - b);
+  if (pitches.length === 0) {
+    ink.fillStyle = of("--primary");
+    loudness(ink, shape, width, height, () => (ink.globalAlpha = 0.7));
+    return;
+  }
   const low = pitches[Math.floor(pitches.length * 0.01)] ?? 40;
   const high = pitches[Math.floor(pitches.length * 0.99)] ?? 80;
   const row = height / (high - low + 3);
