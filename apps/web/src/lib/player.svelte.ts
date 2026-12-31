@@ -1,6 +1,6 @@
 import { Deck, type DeckFile } from "./deck";
 import { leadOf, partsAt, type Section, sectionAt, type Song, trackOf, transpose } from "./song";
-import { setKey } from "./sound";
+import { behind, setKey } from "./sound";
 
 export type Range = readonly [start: number, end: number];
 
@@ -61,6 +61,10 @@ export class Player {
   moving = $state(false);
   private frame = 0;
   private request = 0;
+  /** Where the files were last started from. */
+  private from = 0;
+  /** Whether the parts are going through the shifter, or are about to. */
+  private shifted = false;
 
   constructor(first: Song, address: FileAddress, onError: () => void) {
     this.id = first.id;
@@ -107,8 +111,19 @@ export class Player {
 
   setKey(semitones: number) {
     this.key = semitones;
+    if (semitones !== 0) this.shifted = true;
     this.balance();
-    setKey(semitones).catch(this.onError);
+    void this.shift(semitones);
+  }
+
+  private async shift(semitones: number) {
+    try {
+      await setKey(semitones);
+      this.shifted = this.key !== 0;
+      this.balance();
+    } catch {
+      this.onError();
+    }
   }
 
   toggle() {
@@ -167,8 +182,7 @@ export class Player {
    */
   private balance() {
     const ids = this.parts.map((p) => p.id);
-    const untouched =
-      this.key === 0 && ids.every((id) => this.audible(id) && this.volume(id) === 1);
+    const untouched = !this.shifted && ids.every((id) => this.audible(id) && this.volume(id) === 1);
     this.deck?.deck.mix((id) => {
       if (id === fullMix) return untouched ? 1 : 0;
       return !untouched && this.audible(id) ? this.volume(id) ** 2 : 0;
@@ -207,6 +221,7 @@ export class Player {
     if (request !== this.request) return;
     if (this.deck?.deck !== deck) this.deck?.deck.pause();
     this.deck = { owner, deck };
+    this.from = time;
     deck.speed(this.speed);
     await deck.cue(time);
     if (request !== this.request) return;
@@ -237,13 +252,18 @@ export class Player {
 
   private tick() {
     if (!this.moving || !this.deck) return;
-    this.time = this.deck.deck.time;
+    const { owner, deck } = this.deck;
+    const now = deck.time;
     const [from, to] = this.loop;
-    if (this.looping && this.time >= to) this.time = from;
+    if (this.looping && now >= to) this.time = from;
     else {
-      const ahead = sectionAt(this.song, this.time + warmUp) ?? null;
+      const ahead = sectionAt(this.song, now + warmUp) ?? null;
       if (!this.looping && !this.decks.has(ahead)) void this.open(ahead).catch(() => null);
-      if ((this.section ?? null) === this.deck.owner) return;
+      if ((sectionAt(this.song, now) ?? null) === owner) {
+        this.time = Math.max(this.from, now - behind() * this.speed);
+        return;
+      }
+      this.time = now;
     }
     void this.play();
   }

@@ -9,50 +9,117 @@ export const sound = () => {
   return context;
 };
 
+type Shifter = Awaited<ReturnType<typeof SignalsmithStretch>>;
+
+/** One way through to the speakers. Only one is heard at a time, except while they swap. */
+interface Path {
+  readonly shifter: Shifter | null;
+  readonly level: GainNode;
+}
+
 interface Bus {
   /** Follows the key the listener picked. */
   readonly tuned: GainNode;
-  /** For drums, which have no key. Held back to stay in time with the rest. */
+  /** For drums, which have no key. */
   readonly plain: GainNode;
-  readonly wait: DelayNode;
+  /** The drums as they are, and held back to stay in time with a shifted song. */
+  readonly drums: { readonly now: GainNode; readonly held: GainNode; readonly wait: DelayNode };
+  readonly original: Path;
 }
 
 let bus: Bus | undefined;
-let shifter: ReturnType<typeof SignalsmithStretch> | undefined;
-let wanted = 0;
+
+const levelAt = (output: AudioContext, value: number) => {
+  const level = output.createGain();
+  level.gain.value = value;
+  level.connect(output.destination);
+  return level;
+};
 
 /** Where the parts of a song are mixed. */
 export const mixer = () => {
   if (bus) return bus;
   const output = sound();
   const [tuned, plain, wait] = [output.createGain(), output.createGain(), output.createDelay(1)];
-  tuned.connect(output.destination);
-  plain.connect(wait).connect(output.destination);
-  bus = { tuned, plain, wait };
+  const drums = { now: levelAt(output, 1), held: levelAt(output, 0), wait };
+  const original = { shifter: null, level: levelAt(output, 1) };
+  tuned.connect(original.level);
+  plain.connect(drums.now);
+  plain.connect(wait).connect(drums.held);
+  bus = { tuned, plain, drums, original };
   return bus;
 };
 
-/** Moves everything but the drums up or down by this many semitones, at the same speed. */
-export const setKey = async (semitones: number) => {
-  wanted = semitones;
-  const { tuned, wait } = mixer();
+/** Two, so a new key can get going unheard while the old one still plays. */
+let shifters: Promise<readonly [Path, Path]> | undefined;
+
+const openShifters = async (): Promise<readonly [Path, Path]> => {
+  const { tuned, drums } = mixer();
   const output = sound();
-  if (semitones === 0 && !shifter) return;
-  shifter ??= import("signalsmith-stretch").then(({ default: stretch }) => stretch(output));
-  shifter.catch(() => (shifter = undefined));
-  const shift = await shifter;
-  if (wanted !== semitones) return;
-  tuned.disconnect();
-  shift.disconnect();
-  if (semitones === 0) {
-    await shift.stop();
-    wait.delayTime.value = 0;
-    tuned.connect(output.destination);
-    return;
+  const { default: stretch } = await import("signalsmith-stretch");
+  const open = async () => {
+    const shifter = await stretch(output);
+    const level = levelAt(output, 0);
+    tuned.connect(shifter).connect(level);
+    return { shifter, level };
+  };
+  const pair = [await open(), await open()] as const;
+  drums.wait.delayTime.value = await pair[0].shifter.latency();
+  return pair;
+};
+
+const fade = 0.04;
+const pause = (seconds: number) => new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+
+const glide = ({ gain }: GainNode, value: number) => {
+  const { currentTime } = sound();
+  gain.cancelScheduledValues(currentTime);
+  gain.setValueAtTime(gain.value, currentTime);
+  gain.linearRampToValueAtTime(value, currentTime + fade);
+};
+
+let heard: Path | undefined;
+let key = 0;
+let wanted = 0;
+let moving: Promise<void> | undefined;
+
+/** Seconds the sound runs behind the files. Changing the key takes the shifter a moment. */
+export const behind = () => (heard?.shifter ? mixer().drums.wait.delayTime.value : 0);
+
+const move = async (semitones: number) => {
+  const { drums, original } = mixer();
+  const from = heard ?? original;
+  let to = original;
+  if (semitones !== 0) {
+    shifters ??= openShifters();
+    shifters.catch(() => (shifters = undefined));
+    const [one, other] = await shifters;
+    to = from === one ? other : one;
+    await to.shifter?.schedule({ active: true, semitones });
+    await pause(drums.wait.delayTime.value * 1.5);
   }
-  await shift.schedule({ active: true, semitones });
-  wait.delayTime.value = await shift.latency();
-  tuned.connect(shift).connect(output.destination);
+  glide(from.level, 0);
+  glide(to.level, 1);
+  glide(drums.now, to.shifter ? 0 : 1);
+  glide(drums.held, to.shifter ? 1 : 0);
+  heard = to;
+  key = semitones;
+  await pause(fade * 1.5);
+  await from.shifter?.stop();
+};
+
+/** One change at a time, skipping any that were passed over meanwhile. */
+const settle = async (): Promise<void> => {
+  if (key === wanted) return;
+  await move(wanted);
+  await settle();
+};
+
+/** Moves everything but the drums up or down by this many semitones, at the same speed. */
+export const setKey = (semitones: number) => {
+  wanted = semitones;
+  moving ??= settle().finally(() => (moving = undefined));
+  return moving;
 };
 
 const files = import.meta.glob<string>("./assets/piano/*.m4a", {
