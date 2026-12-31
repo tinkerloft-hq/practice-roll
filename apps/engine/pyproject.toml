@@ -9,12 +9,13 @@ dependencies = [
   "onnxruntime>=1.23",
   "scipy==1.18.1",
   "soundfile==0.14.0",
+  "swift-f0==0.3.0",
 ]
 
 [dependency-groups]
 models = [
+  "bs-roformer-infer==0.1.5",
   "deformer @ git+https://github.com/facebookresearch/DeFormer@479901744958475bca09d0c1e52ae088752fb056",
-  "demucs==4.1.0",
   "gradio==6.34.0",
   "huggingface-hub",
   "spaces",

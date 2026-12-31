@@ -17,7 +17,7 @@ Splits songs and reads their notes. `app.py` is a Gradio API that runs the same 
 
 | Endpoint                | Does                                                                                                                                                                        |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/song(file)`           | Quick split of the whole song (Demucs, 6 parts), notes, five-note scale and home note                                                                                       |
+| `/song(file)`           | Quick split of the whole song (BS-RoFormer-SW, 6 parts), notes, five-note scale and home note                                                                               |
 | `/section(file, start)` | Close split of one section (DeFormer-M): horns, plucked strings, strings, keys, piano, guitar, vocals, bass, drums, and `rest` for what is left, so they add up to the song |
 | `/about()`              | How long a section is here: 30 s on a GPU, 10 s on a Mac                                                                                                                    |
 
@@ -33,7 +33,7 @@ uv run pytest
 uv run python bench/score.py 0  # see bench/README.md
 ```
 
-The first close split downloads DeFormer-M (about 600 MB) into `.models/`. On a Mac a 10-second section takes about 2 minutes; DeFormer is held to 7 GB of memory.
+The first quick split downloads BS-RoFormer-SW (about 700 MB) and the first close split DeFormer-M (about 600 MB), both into `.models/`. On a 4-core server without a GPU the quick split takes about ten times as long as the song. On a Mac a 10-second section takes about 2 minutes; DeFormer is held to 7 GB of memory.
 
 ## Deploy
 
@@ -50,4 +50,5 @@ ZeroGPU sets aside 1.5 times the `duration` in `app.py` and refuses visitors who
 ## Licences
 
 - DeFormer (Meta), code and weights: CC BY-NC 4.0. **It can't be used commercially**, so anything that runs this engine can't be either.
-- Demucs: MIT. Basic Pitch (Spotify): Apache-2.0, see `practice_roll/basic_pitch.LICENSE`.
+- BS-RoFormer-SW: the [weights](https://huggingface.co/enerjazzer/BS-ROFO-SW-Fixed) are marked licence unknown. The code that runs them, `bs-roformer-infer`, is MIT.
+- SwiftF0: MIT. Basic Pitch (Spotify): Apache-2.0, see `practice_roll/basic_pitch.LICENSE`.

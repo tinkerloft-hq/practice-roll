@@ -23,8 +23,8 @@ if GPU:
     split.load()
 
 # ZeroGPU sets aside 1.5 times these seconds and turns visitors away when they have less than that left for the day,
-# so ask for little more than a split takes (about 26 s for a full section).
-quick = spaces.GPU(duration=lambda mix: 8 + round(mix.shape[1] / audio.RATE / 30))(split.quick)
+# so ask for little more than a split takes (about 26 s for a full section, and 1 s per 20 s of a whole song).
+quick = spaces.GPU(duration=lambda mix: 10 + round(mix.shape[1] / audio.RATE / 15))(split.quick)
 close = spaces.GPU(duration=lambda mix: 6 + round(mix.shape[1] / audio.RATE * 16 / 30))(split.close)
 
 
