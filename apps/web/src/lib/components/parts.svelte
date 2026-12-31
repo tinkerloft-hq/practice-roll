@@ -38,7 +38,7 @@
     {#each player.parts as part (part.id)}
       {@const label = partLabel(part.id)}
       <li
-        class="grid grid-cols-[minmax(0,1fr)_2.75rem_2.75rem_2.75rem] items-center gap-x-1 border-b px-3.5 py-2 @2xl:grid-cols-[6.5rem_2.25rem_2.25rem_2.25rem_minmax(0,1fr)] @2xl:gap-x-0 @2xl:px-5"
+        class="grid grid-cols-[minmax(0,1fr)_2.75rem_2.75rem_2.75rem] items-center gap-x-1 border-b px-3.5 py-2 @2xl:grid-cols-[8.5rem_2.25rem_2.25rem_2.25rem_minmax(0,1fr)] @2xl:gap-x-0 @2xl:px-5"
         style:--part="var({partColor(part.id)})"
       >
         <span
