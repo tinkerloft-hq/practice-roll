@@ -1,5 +1,6 @@
 import { Deck, type DeckFile } from "./deck";
-import { leadOf, partsAt, type Section, sectionAt, type Song, trackOf } from "./song";
+import { leadOf, partsAt, type Section, sectionAt, type Song, trackOf, transpose } from "./song";
+import { setKey } from "./sound";
 
 export type Range = readonly [start: number, end: number];
 
@@ -21,6 +22,8 @@ export class Player {
   time = $state(0);
   playing = $state(false);
   speed = $state(1);
+  /** Semitones up or down from the recording. */
+  key = $state(0);
   loop = $state.raw<Range>([0, 0]);
   looping = $state(false);
   wanted = $state<string | null>(null);
@@ -39,10 +42,12 @@ export class Player {
   readonly selected = $derived(
     this.parts.find((p) => p.id === this.wanted && p.notes)?.id ?? leadOf(this.parts),
   );
+  /** The song as it sounds in the chosen key, for anything that names its notes. */
+  readonly heard = $derived(transpose(this.song, this.key));
   readonly tracks = $derived(
     new Map(
       [...new Set([this.song, ...this.song.sections].flatMap((s) => s.parts.map((p) => p.id)))].map(
-        (id) => [id, trackOf(this.song, id)],
+        (id) => [id, trackOf(this.heard, id)],
       ),
     ),
   );
@@ -68,6 +73,7 @@ export class Player {
 
   destroy() {
     this.halt();
+    if (this.key !== 0) setKey(0).catch(() => null);
     for (const deck of this.decks.values()) void deck.then((d) => d.destroy()).catch(() => null);
   }
 
@@ -97,6 +103,12 @@ export class Player {
   setSpeed(speed: number) {
     this.speed = speed;
     this.deck?.deck.speed(speed);
+  }
+
+  setKey(semitones: number) {
+    this.key = semitones;
+    this.balance();
+    setKey(semitones).catch(this.onError);
   }
 
   toggle() {
@@ -149,10 +161,14 @@ export class Player {
     else this.repeat(this.loop);
   }
 
-  /** Parts of an untouched mix come from the song itself, which sounds better than adding them up. */
+  /**
+   * Parts of an untouched mix come from the song itself, which sounds better than adding them up.
+   * In another key they are added up, so that the drums can stay as they are.
+   */
   private balance() {
     const ids = this.parts.map((p) => p.id);
-    const untouched = ids.every((id) => this.audible(id) && this.volume(id) === 1);
+    const untouched =
+      this.key === 0 && ids.every((id) => this.audible(id) && this.volume(id) === 1);
     this.deck?.deck.mix((id) => {
       if (id === fullMix) return untouched ? 1 : 0;
       return !untouched && this.audible(id) ? this.volume(id) ** 2 : 0;

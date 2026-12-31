@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, type Snippet, untrack } from "svelte";
+  import { count } from "#lib/count.js";
   import { partColor, partLabel } from "#lib/labels.js";
   import type { Library } from "#lib/library.svelte.js";
   import { m } from "#lib/paraglide/messages.js";
@@ -19,36 +20,44 @@
     address: FileAddress;
     onhome: (home: number) => void;
     onerror: () => void;
+    /** A part to start without, for the pages about playing along. */
+    without?: string;
     /** Offers close splits. Left out for the demo, which is already split. */
     library?: Library;
     /** Shown before the title. Without it the player sits inside a page that has its own header. */
     back?: Snippet;
   }
 
-  let { song, address, onhome, onerror, library, back }: Props = $props();
+  let { song, address, onhome, onerror, without, library, back }: Props = $props();
   const embedded = $derived(!back);
 
   const player = untrack(() => new Player(song, address, onerror));
+  untrack(() => without && player.toggleMute(without));
   $effect.pre(() => {
     player.song = song;
   });
   onMount(() => () => player.destroy());
+
+  /** Songs split on this computer have no notes until a passage is split online. */
+  const readable = $derived([song, ...song.sections].some((s) => s.parts.some((p) => p.notes)));
 
   let root: HTMLElement;
   let view = $state<"parts" | "notes">("parts");
   let open = $state(false);
   let started = $state(false);
   $effect(() => {
-    if (player.playing) started = true;
+    if (!player.playing || started) return;
+    started = true;
+    if (embedded) count("demo");
   });
 
   const about = $derived.by(() => {
-    if (!song.scale) return "";
-    const { scale } = song;
-    const home = homeOf(song.home, scale);
+    const { scale, home: picked } = player.heard;
+    if (!scale) return "";
+    const home = homeOf(picked, scale);
     const kinit = scale.kinits.find((k) => k.home === home);
     const said = kinit ? [m.kinit_one({ name: `${spell(home, scale.notes)} ${kinit.name}` })] : [];
-    if (song.home === null && !scale.home_sure)
+    if (picked === null && !scale.home_sure)
       said.push(m.home_unsure({ note: spell(scale.home_runner_up, scale.notes) }));
     return said.join(" ");
   });
@@ -93,22 +102,30 @@
           {/if}
         </div>
       </div>
-      <div class="flex rounded-lg bg-muted p-0.75" role="group">
-        {#each [["parts", m.parts(), undefined], ["notes", m.view_notes(), m.view_notes_hint()]] as const as [name, label, hint] (name)}
-          <button
-            type="button"
-            class="h-8 rounded-md px-3 text-sm font-medium text-muted-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-xs"
-            aria-pressed={view === name}
-            title={hint}
-            onclick={() => {
-              view = name;
-              open = false;
-            }}>{label}</button
-          >
-        {/each}
-      </div>
-      {#if song.scale}
-        <div class="w-full @2xl:w-auto"><ScaleBar {song} scale={song.scale} {onhome} /></div>
+      {#if readable}
+        <div class="flex rounded-lg bg-muted p-0.75" role="group">
+          {#each [["parts", m.parts(), undefined], ["notes", m.view_notes(), m.view_notes_hint()]] as const as [name, label, hint] (name)}
+            <button
+              type="button"
+              class="h-8 rounded-md px-3 text-sm font-medium text-muted-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-xs"
+              aria-pressed={view === name}
+              title={hint}
+              onclick={() => {
+                view = name;
+                open = false;
+              }}>{label}</button
+            >
+          {/each}
+        </div>
+      {/if}
+      {#if player.heard.scale}
+        <div class="w-full @2xl:w-auto">
+          <ScaleBar
+            song={player.heard}
+            scale={player.heard.scale}
+            onhome={(home) => onhome((home - player.key + 24) % 12)}
+          />
+        </div>
       {/if}
     </header>
 

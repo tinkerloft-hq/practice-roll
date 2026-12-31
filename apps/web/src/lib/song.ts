@@ -100,6 +100,36 @@ export const trackOf = (song: Song, id: string): ReadonlyArray<Note> => {
   return [...quick, ...close].toSorted((a, b) => a[0] - b[0]);
 };
 
+const higher = (notes: ReadonlyArray<Note>, by: number) =>
+  notes.map(([start, end, midi, ...rest]): Note => [start, end, midi + by, ...rest]);
+
+const moved = (pitch: number, by: number) => (((pitch + by) % 12) + 12) % 12;
+
+/** The song's notes and scale as they are when it is played this many semitones higher. */
+export const transpose = (song: Song, by: number): Song => {
+  if (by === 0) return song;
+  const parts = (list: ReadonlyArray<Part>) =>
+    list.map((part) => {
+      if (!part.notes) return part;
+      const { line, all } = part.notes;
+      return { ...part, notes: { line: higher(line, by), all: higher(all, by) } };
+    });
+  const { scale, home } = song;
+  return {
+    ...song,
+    home: home === null ? null : moved(home, by),
+    scale: scale && {
+      ...scale,
+      notes: scale.notes.map((pitch) => moved(pitch, by)).toSorted((a, b) => a - b),
+      home: moved(scale.home, by),
+      home_runner_up: moved(scale.home_runner_up, by),
+      kinits: scale.kinits.map((kinit) => ({ ...kinit, home: moved(kinit.home, by) })),
+    },
+    parts: parts(song.parts),
+    sections: song.sections.map((section) => ({ ...section, parts: parts(section.parts) })),
+  };
+};
+
 const leads = new Set(["wind", "plucked"]);
 
 /** The part a player most likely came for: horns or plucked strings, whichever is louder. */

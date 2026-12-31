@@ -4,12 +4,14 @@
   import type { Library } from "#lib/library.svelte.js";
   import { m } from "#lib/paraglide/messages.js";
   import type { Player } from "#lib/player.svelte.js";
-  import { savePart, saveParts } from "#lib/save.js";
+  import { type Format, formats, savePart, saveParts } from "#lib/save.js";
   import Hear from "./hear.svelte";
   import Icon from "./icon.svelte";
   import Splitting from "./splitting.svelte";
   import Volume from "./volume.svelte";
   import Wave from "./wave.svelte";
+
+  const formatLabel = { m4a: m.format_m4a, wav: m.format_wav };
 
   interface Props {
     player: Player;
@@ -20,11 +22,12 @@
   let { player, onerror, library }: Props = $props();
 
   let packing = $state(false);
+  let format = $state<Format>("m4a");
 
   async function all() {
     packing = true;
     try {
-      await saveParts(player);
+      await saveParts(player, format);
     } catch {
       onerror();
     } finally {
@@ -61,7 +64,7 @@
           class="grid aspect-square w-full place-items-center rounded-md text-muted-foreground hover:bg-secondary"
           aria-label={m.save_part({ part: label })}
           title={m.save_part({ part: label })}
-          onclick={() => void savePart(player, part.id).catch(onerror)}
+          onclick={() => void savePart(player, part.id, format).catch(onerror)}
         >
           <Icon name="save" />
         </button>
@@ -75,9 +78,14 @@
     {/each}
   </ul>
   <div class="grid justify-items-start gap-6 px-3.5 py-5 @2xl:px-5">
-    <Button variant="outline" disabled={packing} onclick={() => void all()}>
-      <Icon name="save" />{m.save_all()}
-    </Button>
+    <div class="flex flex-wrap items-center gap-2">
+      <Button variant="outline" disabled={packing} onclick={() => void all()}>
+        <Icon name="save" />{packing ? m.save_packing() : m.save_all()}
+      </Button>
+      <select class="control" aria-label={m.save_format()} bind:value={format}>
+        {#each formats as name (name)}<option value={name}>{formatLabel[name]()}</option>{/each}
+      </select>
+    </div>
     {#if library}<Splitting {library} {player} />{/if}
   </div>
 </div>

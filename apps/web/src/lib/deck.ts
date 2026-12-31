@@ -1,4 +1,4 @@
-import { sound } from "./sound";
+import { mixer, sound } from "./sound";
 
 export interface DeckFile {
   readonly id: string;
@@ -47,7 +47,11 @@ export class Deck {
       audio.preload = "auto";
       const gain = this.output.createGain();
       gain.gain.value = 0;
-      this.output.createMediaElementSource(audio).connect(gain).connect(this.output.destination);
+      const { tuned, plain } = mixer();
+      this.output
+        .createMediaElementSource(audio)
+        .connect(gain)
+        .connect(id === "drums" ? plain : tuned);
       return { id, offset, audio, gain };
     });
     this.lead?.audio.addEventListener("timeupdate", onTick);

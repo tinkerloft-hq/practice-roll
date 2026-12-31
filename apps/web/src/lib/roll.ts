@@ -102,7 +102,7 @@ export const drawRoll = (
   const surface = prepare(canvas);
   if (!surface) return;
   const { ink, width, height } = surface;
-  const { song, time, looping, loop, selected } = player;
+  const { heard: song, time, looping, loop, selected } = player;
   const { narrow, keys, row, head, perSecond, rows, x, y } = layout(width, height, time, view);
   const high = Math.floor(view.top) + 1;
   const low = Math.floor(view.top - rows) - 1;

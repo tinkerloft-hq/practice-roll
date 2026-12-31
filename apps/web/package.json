@@ -19,7 +19,8 @@
     "@gradio/client": "catalog:",
     "@sentry/sveltekit": "catalog:",
     "client-zip": "catalog:",
-    "posthog-js": "catalog:"
+    "mediabunny": "catalog:",
+    "signalsmith-stretch": "catalog:"
   },
   "devDependencies": {
     "@fontsource-variable/figtree": "catalog:",
