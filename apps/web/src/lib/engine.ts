@@ -5,9 +5,13 @@ import type { Section, SongSplit } from "./song";
 export type Progress =
   | { readonly step: "sending" }
   | { readonly step: "queued"; readonly ahead: number }
-  | { readonly step: "working" };
+  | { readonly step: "working" }
+  /** Fetching the splitter to this computer, from 0 to 1. */
+  | { readonly step: "model"; readonly done: number }
+  /** Splitting on this computer: how far, from 0 to 1, and the seconds left once that is known. */
+  | { readonly step: "splitting"; readonly done: number; readonly left: number | null };
 
-const reasons = ["engine", "audio", "too_long", "quota", "split"] as const;
+const reasons = ["engine", "audio", "too_long", "quota", "split", "device"] as const;
 export type Reason = (typeof reasons)[number];
 
 export class EngineError extends Error {

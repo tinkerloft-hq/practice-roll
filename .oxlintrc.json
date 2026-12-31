@@ -33,6 +33,7 @@
   },
   "ignorePatterns": [
     "**/paraglide/**",
+    "apps/web/src/lib/splitter/{stem-worker.js,snippets/**}",
     "**/migrations/**",
     "**/.svelte-kit/**",
     "**/uniwind-types.d.ts",

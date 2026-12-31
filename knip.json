@@ -11,7 +11,7 @@
     },
     "apps/web": {
       "entry": ["src/env.ts"],
-      "ignore": ["src/lib/components/ui/**", "src/lib/utils.ts"]
+      "ignore": ["src/lib/components/ui/**", "src/lib/splitter/**", "src/lib/utils.ts"]
     },
     "apps/mobile": {
       "entry": ["src/app/**/*.tsx"],

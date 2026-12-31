@@ -8,6 +8,8 @@ typeAware = true
 printWidth = 100
 ignorePatterns = [
   "**/paraglide/**",
+  "apps/web/src/lib/splitter/stem-worker.js",
+  "apps/web/src/lib/splitter/snippets/**",
   "**/migrations/meta/**",
   "**/.svelte-kit/**",
   "**/uniwind-types.d.ts",

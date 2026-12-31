@@ -1,6 +1,8 @@
 import { SvelteMap } from "svelte/reactivity";
 import { about, type About, EngineError, type Progress, type Reason } from "./engine";
 import { splitSection, splitSong } from "./engine";
+import { count } from "./count";
+import { canSplitHere } from "./gpu";
 import { type Song, titleFrom } from "./song";
 import { listSongs, readFile, removeSong, saveSong } from "./store";
 
@@ -17,9 +19,18 @@ const troubleFrom = (cause: unknown): Trouble => {
 /** The songs kept in this browser, and the splits under way. */
 export class Library {
   songs = $state.raw<ReadonlyArray<Song>>([]);
-  adding = $state.raw<{ readonly title: string; readonly progress: Progress } | null>(null);
+  adding = $state.raw<{
+    readonly title: string;
+    readonly here: boolean;
+    readonly progress: Progress;
+  } | null>(null);
   trouble = $state<Trouble | null>(null);
   engine = $state.raw<About | null>(null);
+  /** Whether this computer can split songs itself, and whether it should. */
+  able = $state(false);
+  here = $state(false);
+  /** The song that ran into the daily limit, kept so it can be split here instead. */
+  refused = $state.raw<File | null>(null);
   readonly sections = new SvelteMap<string, SectionJob>();
 
   async load() {
@@ -29,6 +40,16 @@ export class Library {
       this.trouble = "storage";
     }
     this.remember();
+  }
+
+  async look() {
+    this.able = await canSplitHere();
+    this.here = this.able && localStorage.getItem("split") === "here";
+  }
+
+  choose(here: boolean) {
+    this.here = here;
+    localStorage.setItem("split", here ? "here" : "online");
   }
 
   async reach() {
@@ -53,11 +74,16 @@ export class Library {
   async add(file: File) {
     if (this.adding) return null;
     this.trouble = null;
+    this.refused = null;
+    const { here } = this;
     const title = titleFrom(file.name);
-    const report = (progress: Progress) => (this.adding = { title, progress });
-    report({ step: "sending" });
+    const report = (progress: Progress) => (this.adding = { title, here, progress });
+    report(here ? { step: "working" } : { step: "sending" });
+    count(here ? "split-here" : "split-online");
     try {
-      const { split, files } = await splitSong(file, report);
+      const { split, files } = here
+        ? await (await import("./device")).splitHere(file, report)
+        : await splitSong(file, report);
       const song: Song = {
         ...split,
         id: crypto.randomUUID(),
@@ -71,9 +97,12 @@ export class Library {
       await saveSong(song, stored);
       this.songs = [song, ...this.songs];
       this.remember();
+      count(here ? "done-here" : "done-online");
       return song.id;
     } catch (cause) {
       this.trouble = troubleFrom(cause);
+      if (this.trouble === "quota" && this.able) this.refused = file;
+      count(`failed-${this.trouble}`);
       return null;
     } finally {
       this.adding = null;
@@ -86,6 +115,7 @@ export class Library {
     if (running && running.step !== "failed") return false;
     this.trouble = null;
     this.sections.set(key, { step: "sending" });
+    count("section");
     try {
       const original = await readFile(id, "original");
       if (!original) throw new EngineError("audio");

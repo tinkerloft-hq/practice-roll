@@ -1,0 +1,67 @@
+allocator-api2 v0.2.21 | MIT OR Apache-2.0 | https://github.com/zakarumych/allocator-api2
+arrayvec v0.7.8 | MIT OR Apache-2.0 | https://github.com/bluss/arrayvec
+bitflags v2.13.2 | MIT OR Apache-2.0 | https://github.com/bitflags/bitflags
+bumpalo v3.20.3 | MIT OR Apache-2.0 | https://github.com/fitzgen/bumpalo
+bytemuck_derive v1.12.1 | Zlib OR Apache-2.0 OR MIT | https://github.com/Lokathor/bytemuck
+bytemuck v1.25.2 | Zlib OR Apache-2.0 OR MIT | https://github.com/Lokathor/bytemuck
+cfg-if v1.0.5 | MIT OR Apache-2.0 | https://github.com/rust-lang/cfg-if
+console_error_panic_hook v0.1.7 | Apache-2.0/MIT | https://github.com/rustwasm/console_error_panic_hook
+document-features v0.2.12 | MIT OR Apache-2.0 | https://github.com/slint-ui/document-features
+equivalent v1.0.2 | Apache-2.0 OR MIT | https://github.com/indexmap-rs/equivalent
+foldhash v0.2.0 | Zlib | https://github.com/orlp/foldhash
+futures-channel v0.3.34 | MIT OR Apache-2.0 | https://github.com/rust-lang/futures-rs
+futures-core v0.3.34 | MIT OR Apache-2.0 | https://github.com/rust-lang/futures-rs
+futures-task v0.3.34 | MIT OR Apache-2.0 | https://github.com/rust-lang/futures-rs
+futures-util v0.3.34 | MIT OR Apache-2.0 | https://github.com/rust-lang/futures-rs
+half v2.7.1 | MIT OR Apache-2.0 | https://github.com/VoidStarKat/half-rs
+hashbrown v0.16.1 | MIT OR Apache-2.0 | https://github.com/rust-lang/hashbrown
+hashbrown v0.17.1 | MIT OR Apache-2.0 | https://github.com/rust-lang/hashbrown
+indexmap v2.14.2 | Apache-2.0 OR MIT | https://github.com/indexmap-rs/indexmap
+itoa v1.0.18 | MIT OR Apache-2.0 | https://github.com/dtolnay/itoa
+js-sys v0.3.107 | MIT OR Apache-2.0 | https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/js-sys
+litrs v1.0.0 | MIT OR Apache-2.0 | https://github.com/LukasKalbertodt/litrs
+lock_api v0.4.14 | MIT OR Apache-2.0 | https://github.com/Amanieu/parking_lot
+log v0.4.34 | MIT OR Apache-2.0 | https://github.com/rust-lang/log
+memchr v2.8.3 | Unlicense OR MIT | https://github.com/BurntSushi/memchr
+naga-types v30.0.1 | MIT OR Apache-2.0 | https://github.com/gfx-rs/wgpu
+num-complex v0.4.6 | MIT OR Apache-2.0 | https://github.com/rust-num/num-complex
+num-integer v0.1.47 | MIT OR Apache-2.0 | https://github.com/rust-num/num-integer
+num-traits v0.2.19 | MIT OR Apache-2.0 | https://github.com/rust-num/num-traits
+parking_lot_core v0.9.12 | MIT OR Apache-2.0 | https://github.com/Amanieu/parking_lot
+parking_lot v0.12.5 | MIT OR Apache-2.0 | https://github.com/Amanieu/parking_lot
+pin-project-lite v0.2.17 | Apache-2.0 OR MIT | https://github.com/taiki-e/pin-project-lite
+primal-check v0.3.4 | MIT OR Apache-2.0 | https://github.com/huonw/primal
+proc-macro2 v1.0.107 | MIT OR Apache-2.0 | https://github.com/dtolnay/proc-macro2
+profiling v1.0.18 | MIT OR Apache-2.0 | https://github.com/aclysma/profiling
+quote v1.0.47 | MIT OR Apache-2.0 | https://github.com/dtolnay/quote
+raw-window-handle v0.6.2 | MIT OR Apache-2.0 OR Zlib | https://github.com/rust-windowing/raw-window-handle
+realfft v3.5.0 | MIT | https://github.com/HEnquist/realfft
+rustc-hash v1.1.0 | Apache-2.0/MIT | https://github.com/rust-lang-nursery/rustc-hash
+rustfft v6.4.1 | MIT OR Apache-2.0 | https://github.com/ejmahler/RustFFT
+safetensors v0.7.0 | Apache-2.0 | https://github.com/huggingface/safetensors
+scopeguard v1.2.0 | MIT OR Apache-2.0 | https://github.com/bluss/scopeguard
+serde_core v1.0.229 | MIT OR Apache-2.0 | https://github.com/serde-rs/serde
+serde_derive v1.0.229 | MIT OR Apache-2.0 | https://github.com/serde-rs/serde
+serde_json v1.0.152 | MIT OR Apache-2.0 | https://github.com/serde-rs/json
+serde v1.0.229 | MIT OR Apache-2.0 | https://github.com/serde-rs/serde
+slab v0.4.12 | MIT | https://github.com/tokio-rs/slab
+smallvec v1.16.3 | MIT OR Apache-2.0 | https://github.com/servo/rust-smallvec
+static_assertions v1.1.0 | MIT OR Apache-2.0 | https://github.com/nvzqz/static-assertions-rs
+strength_reduce v0.2.4 | MIT OR Apache-2.0 | http://github.com/ejmahler/strength_reduce
+syn v2.0.119 | MIT OR Apache-2.0 | https://github.com/dtolnay/syn
+syn v3.0.7 | MIT OR Apache-2.0 | https://github.com/dtolnay/syn
+thiserror-impl v2.0.21 | MIT OR Apache-2.0 | https://github.com/dtolnay/thiserror
+thiserror v2.0.21 | MIT OR Apache-2.0 | https://github.com/dtolnay/thiserror
+transpose v0.2.3 | MIT OR Apache-2.0 | https://github.com/ejmahler/transpose
+unicode-ident v1.0.26 | (MIT OR Apache-2.0) AND Unicode-3.0 | https://github.com/dtolnay/unicode-ident
+wasm-bindgen-futures v0.4.80 | MIT OR Apache-2.0 | https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/futures
+wasm-bindgen-macro-support v0.2.130 | MIT OR Apache-2.0 | https://github.com/wasm-bindgen/wasm-bindgen/tree/main/crates/macro-support
+wasm-bindgen-macro v0.2.130 | MIT OR Apache-2.0 | https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/macro
+wasm-bindgen-shared v0.2.130 | MIT OR Apache-2.0 | https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/shared
+wasm-bindgen v0.2.130 | MIT OR Apache-2.0 | https://github.com/wasm-bindgen/wasm-bindgen
+web-sys v0.3.107 | MIT OR Apache-2.0 | https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/web-sys
+wgpu-types v30.0.1 | MIT OR Apache-2.0 | https://github.com/gfx-rs/wgpu
+wgpu v30.0.1 | MIT OR Apache-2.0 | https://github.com/gfx-rs/wgpu
+zerocopy-derive v0.8.62 | BSD-2-Clause OR Apache-2.0 OR MIT | https://github.com/google/zerocopy
+zerocopy v0.8.62 | BSD-2-Clause OR Apache-2.0 OR MIT | https://github.com/google/zerocopy
+zmij v1.0.23 | MIT | https://github.com/dtolnay/zmij

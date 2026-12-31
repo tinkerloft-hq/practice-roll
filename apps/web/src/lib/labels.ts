@@ -40,6 +40,7 @@ const troubles: Readonly<Record<Trouble, () => string>> = {
   too_long: m.error_too_long,
   quota: m.error_quota,
   split: m.error_split,
+  device: m.error_device,
   storage: m.error_storage,
   play: m.error_play,
 };

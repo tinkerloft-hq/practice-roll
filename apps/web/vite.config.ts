@@ -6,6 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({
+  worker: { format: "es" },
   plugins: [
     sentrySvelteKit({
       autoUploadSourceMaps: Boolean(process.env.SENTRY_AUTH_TOKEN),
