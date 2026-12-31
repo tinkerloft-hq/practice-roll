@@ -18,6 +18,7 @@
   "dependencies": {
     "@gradio/client": "catalog:",
     "@sentry/sveltekit": "catalog:",
+    "client-zip": "catalog:",
     "posthog-js": "catalog:"
   },
   "devDependencies": {

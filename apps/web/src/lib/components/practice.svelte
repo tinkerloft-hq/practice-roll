@@ -8,6 +8,7 @@
   import Icon from "./icon.svelte";
   import Mixer from "./mixer.svelte";
   import Overview from "./overview.svelte";
+  import Parts from "./parts.svelte";
   import PianoRoll from "./piano-roll.svelte";
   import ScaleBar from "./scale.svelte";
   import Splitting from "./splitting.svelte";
@@ -34,6 +35,7 @@
   onMount(() => () => player.destroy());
 
   let root: HTMLElement;
+  let view = $state<"parts" | "notes">("parts");
   let open = $state(false);
   let started = $state(false);
   $effect(() => {
@@ -91,35 +93,60 @@
           {/if}
         </div>
       </div>
+      <div class="flex rounded-lg bg-muted p-0.75" role="group">
+        {#each [["parts", m.parts(), undefined], ["notes", m.view_notes(), m.view_notes_hint()]] as const as [name, label, hint] (name)}
+          <button
+            type="button"
+            class="h-8 rounded-md px-3 text-sm font-medium text-muted-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-xs"
+            aria-pressed={view === name}
+            title={hint}
+            onclick={() => {
+              view = name;
+              open = false;
+            }}>{label}</button
+          >
+        {/each}
+      </div>
       {#if song.scale}
         <div class="w-full @2xl:w-auto"><ScaleBar {song} scale={song.scale} {onhome} /></div>
       {/if}
     </header>
 
-    <aside
-      class={[
-        "z-20 overflow-y-auto overscroll-contain bg-background p-3 @max-2xl:absolute @max-2xl:inset-x-0 @max-2xl:bottom-0 @max-2xl:max-h-[84%] @max-2xl:rounded-t-2xl @max-2xl:border-t @max-2xl:transition-[translate,visibility] @max-2xl:duration-250 motion-reduce:transition-none @2xl:col-start-1 @2xl:row-start-2 @2xl:border-r @2xl:p-2.5",
-        !open && "@max-2xl:invisible @max-2xl:translate-y-full",
-      ]}
-      aria-label={m.parts()}
-    >
-      <div class="mb-1 flex items-center justify-between pl-3 @2xl:hidden">
-        <h3 class="font-medium">{m.parts_volume()}</h3>
-        <button
-          type="button"
-          class="grid size-11 place-items-center rounded-lg text-muted-foreground"
-          aria-label={m.close()}
-          onclick={() => (open = false)}><Icon name="close" /></button
-        >
-      </div>
-      <Mixer {player} onpick={() => (open = false)} />
-      {#if library}
-        <div class="mx-2 mt-3 mb-1 border-t pt-4"><Splitting {library} {player} /></div>
-      {/if}
-    </aside>
+    {#if view === "notes"}
+      <aside
+        class={[
+          "z-20 overflow-y-auto overscroll-contain bg-background p-3 @max-2xl:absolute @max-2xl:inset-x-0 @max-2xl:bottom-0 @max-2xl:max-h-[84%] @max-2xl:rounded-t-2xl @max-2xl:border-t @max-2xl:transition-[translate,visibility] @max-2xl:duration-250 motion-reduce:transition-none @2xl:col-start-1 @2xl:row-start-2 @2xl:border-r @2xl:p-2.5",
+          !open && "@max-2xl:invisible @max-2xl:translate-y-full",
+        ]}
+        aria-label={m.parts()}
+      >
+        <div class="mb-1 flex items-center justify-between pl-3 @2xl:hidden">
+          <h3 class="font-medium">{m.parts_volume()}</h3>
+          <button
+            type="button"
+            class="grid size-11 place-items-center rounded-lg text-muted-foreground"
+            aria-label={m.close()}
+            onclick={() => (open = false)}><Icon name="close" /></button
+          >
+        </div>
+        <Mixer {player} onpick={() => (open = false)} />
+        {#if library}
+          <div class="mx-2 mt-3 mb-1 border-t pt-4"><Splitting {library} {player} /></div>
+        {/if}
+      </aside>
+    {/if}
 
-    <div class="relative row-start-2 min-h-0 min-w-0 @2xl:col-start-2">
-      <PianoRoll {player} {embedded} />
+    <div
+      class={[
+        "relative row-start-2 min-h-0 min-w-0",
+        view === "notes" ? "@2xl:col-start-2" : "@2xl:col-span-2",
+      ]}
+    >
+      {#if view === "notes"}
+        <PianoRoll {player} {embedded} />
+      {:else}
+        <Parts {player} {onerror} {library} />
+      {/if}
       {#if embedded && !started}
         <button
           type="button"
@@ -134,22 +161,24 @@
     >
       <Overview {player} />
       <Transport {player} />
-      <button
-        type="button"
-        class="mt-2 flex h-11 w-full items-center gap-2.5 rounded-lg bg-muted px-3.5 text-sm font-medium @2xl:hidden"
-        aria-expanded={open}
-        onclick={() => (open = true)}
-      >
-        {#if player.selected}
-          <span
-            class="size-3 rounded-sm bg-(--part)"
-            style:--part="var({partColor(player.selected)})"
-          ></span>
-          {partLabel(player.selected)}
-        {/if}
-        <span class="ml-auto font-normal text-muted-foreground">{m.parts_volume()}</span>
-        <Icon name="sliders" class="size-5 text-muted-foreground" />
-      </button>
+      {#if view === "notes"}
+        <button
+          type="button"
+          class="mt-2 flex h-11 w-full items-center gap-2.5 rounded-lg bg-muted px-3.5 text-sm font-medium @2xl:hidden"
+          aria-expanded={open}
+          onclick={() => (open = true)}
+        >
+          {#if player.selected}
+            <span
+              class="size-3 rounded-sm bg-(--part)"
+              style:--part="var({partColor(player.selected)})"
+            ></span>
+            {partLabel(player.selected)}
+          {/if}
+          <span class="ml-auto font-normal text-muted-foreground">{m.parts_volume()}</span>
+          <Icon name="sliders" class="size-5 text-muted-foreground" />
+        </button>
+      {/if}
     </footer>
   </div>
   {#if open}

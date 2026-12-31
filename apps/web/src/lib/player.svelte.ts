@@ -10,6 +10,10 @@ const fullMix = "mix";
 /** Seconds ahead to open the next split's files, so the change over is not heard as a gap. */
 const warmUp = 4;
 
+/** What a part's file is called: under "song" for the whole song, or the second its close split starts at. */
+export const partFile = (id: string, owner: Section | null | undefined) =>
+  `${owner?.start ?? "song"}/${id}`;
+
 /** One song being practised: where it is, which parts sound, and which part's notes are in front. */
 export class Player {
   readonly id: string;
@@ -26,6 +30,12 @@ export class Player {
 
   readonly section = $derived(sectionAt(this.song, this.time));
   readonly parts = $derived(partsAt(this.song, this.section?.start ?? this.time));
+  /** The stretch of song the parts on show cover. */
+  readonly stretch = $derived<Range>(
+    this.section
+      ? [this.section.start, this.section.start + this.section.seconds]
+      : [0, this.song.duration],
+  );
   readonly selected = $derived(
     this.parts.find((p) => p.id === this.wanted && p.notes)?.id ?? leadOf(this.parts),
   );
@@ -37,7 +47,7 @@ export class Player {
     ),
   );
 
-  private readonly address: FileAddress;
+  readonly address: FileAddress;
   private readonly onError: () => void;
   /** One deck for the quick split (null) and one for each close split, opened when first needed. */
   private readonly decks = new Map<Section | null, Promise<Deck>>();
@@ -160,7 +170,7 @@ export class Player {
     const deck = Promise.all([
       file(fullMix, fullMix, 0),
       ...(owner ?? this.song).parts.map(({ id }) =>
-        file(id, `${owner?.start ?? "song"}/${id}`, owner?.start ?? 0),
+        file(id, partFile(id, owner), owner?.start ?? 0),
       ),
     ]).then(
       (files) =>

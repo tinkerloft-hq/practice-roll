@@ -13,6 +13,8 @@ interface PartNotes {
 export interface Part {
   readonly id: string;
   readonly level: number;
+  /** Loudness along the part, 0 to 1. Missing on songs split before January 2027. */
+  readonly shape?: ReadonlyArray<number>;
   readonly notes: PartNotes | null;
 }
 

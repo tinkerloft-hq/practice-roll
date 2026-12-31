@@ -1,6 +1,6 @@
 import { partColor } from "./labels";
 import type { Player, Range } from "./player.svelte";
-import { clock, homeOf, type Note, type Song, spell } from "./song";
+import { clock, homeOf, type Note, type Part, type Song, spell } from "./song";
 
 export const ruler = 28;
 const blackKeys = new Set([1, 3, 6, 8, 10]);
@@ -17,6 +17,15 @@ export interface View {
 export interface Colors {
   readonly of: (name: string) => string;
   readonly font: string;
+}
+
+/** What a part's bars show: the stretch of song across them, and what is playing. */
+export interface PartView {
+  readonly stretch: Range;
+  readonly time: number;
+  readonly looping: boolean;
+  readonly loop: Range;
+  readonly audible: boolean;
 }
 
 const readColors = (canvas: HTMLCanvasElement): Colors => {
@@ -243,6 +252,55 @@ export const drawRoll = (
   ink.fillRect(0, ruler - 1, width, 1);
 };
 
+/** A row of bars, taller where it is louder. `paint` sets the ink for the bar at each place. */
+const loudness = (
+  ink: CanvasRenderingContext2D,
+  shape: ReadonlyArray<number> = [],
+  width: number,
+  height: number,
+  paint: (left: number) => void,
+) => {
+  const bar = Math.max(3, width / Math.max(1, shape.length));
+  for (let left = 0; left < width; left += bar) {
+    const at = Math.floor((left / width) * shape.length);
+    const until = Math.max(at + 1, Math.floor(((left + bar) / width) * shape.length));
+    const tall = Math.max(2, Math.max(0, ...shape.slice(at, until)) * (height - 8));
+    paint(left);
+    ink.beginPath();
+    ink.roundRect(left, (height - tall) / 2, bar - 1.2, tall, 1);
+    ink.fill();
+  }
+};
+
+/** One part as loudness bars, with the loop and the playhead across it. */
+export const drawPart = (
+  canvas: HTMLCanvasElement,
+  { stretch: [from, to], time, looping, loop, audible }: PartView,
+  { id, shape }: Part,
+  { of }: Colors,
+) => {
+  const surface = prepare(canvas);
+  if (!surface) return;
+  const { ink, width, height } = surface;
+  const x = (at: number) => ((at - from) / (to - from)) * width;
+  if (looping) {
+    ink.fillStyle = of("--primary");
+    ink.globalAlpha = 0.14;
+    ink.fillRect(x(loop[0]), 0, x(loop[1]) - x(loop[0]), height);
+  }
+  ink.fillStyle = of(partColor(id));
+  loudness(ink, shape, width, height, (left) => {
+    ink.globalAlpha = audible ? (left < x(time) ? 1 : 0.5) : 0.18;
+  });
+  ink.globalAlpha = 1;
+  if (looping) {
+    ink.fillStyle = of("--primary");
+    for (const edge of loop) ink.fillRect(x(edge) - 1.5, 0, 3, height);
+  }
+  ink.fillStyle = of("--foreground");
+  ink.fillRect(Math.min(width - 2, Math.max(0, x(time) - 1)), 0, 2, height);
+};
+
 /** The whole song as loudness bars, with the close splits and the loop marked on it. */
 export const drawOverview = (canvas: HTMLCanvasElement, player: Player, { of }: Colors) => {
   const surface = prepare(canvas);
@@ -257,21 +315,12 @@ export const drawOverview = (canvas: HTMLCanvasElement, player: Player, { of }: 
     ink.fill();
   };
   for (const { start, seconds } of song.sections) mark([start, start + seconds], "--accent");
-  const shape = song.shape ?? [];
-  const bar = Math.max(3, width / Math.max(1, shape.length));
-  for (let left = 0; left < width; left += bar) {
-    const at = Math.floor((left / width) * shape.length);
-    const until = Math.max(at + 1, Math.floor(((left + bar) / width) * shape.length));
-    const loud = Math.max(0, ...shape.slice(at, until));
-    const tall = Math.max(2, loud * (height - 8));
+  loudness(ink, song.shape, width, height, (left) => {
     const here = (left / width) * song.duration;
     const inside = song.sections.some((s) => here >= s.start && here < s.start + s.seconds);
     ink.fillStyle = of(inside || here < time ? "--primary" : "--muted-foreground");
     ink.globalAlpha = here < time ? 0.9 : inside ? 0.5 : 0.3;
-    ink.beginPath();
-    ink.roundRect(left, (height - tall) / 2, bar - 1.2, tall, 1);
-    ink.fill();
-  }
+  });
   ink.globalAlpha = 1;
   if (looping) {
     ink.fillStyle = of("--primary");
