@@ -4,7 +4,7 @@ A musician drops in a song and gets its parts, which they can hear alone, mute, 
 
 ## How a song is processed
 
-1. **Quick split** of the whole song: vocals, bass, guitar, piano, drums, other. Gives the scale and home note. Parts too quiet to show are added to `other`, so nothing is lost. On ZeroGPU a 26-second clip took 2.5 seconds of GPU time, which puts a five-minute song at about 17; a whole song has not been timed.
+1. **Quick split** of the whole song: vocals, bass, guitar, piano, drums, other. Gives the scale and home note. Parts too quiet to show are added to `other`, so nothing is lost. On ZeroGPU a 26-second clip took 2.5 seconds of GPU time, which puts a five-minute song at about 17. A whole song of 4:22 took 105 seconds from upload to finished files on 31 December 2026, in one run.
 2. **Close split** of the section being learned: horns and plucked strings on their own, with cleaner notes. On ZeroGPU, 30 seconds of music takes about 24 seconds.
 
 Close splits go one section at a time because of the free GPU limits: 2 minutes a day without a Hugging Face account and 5 with one. ZeroGPU also limits how many times a visitor can run anything in a day. The number isn't documented; Hugging Face staff [gave it as three](https://discuss.huggingface.co/t/free-account-zerogpu-quota-issue/175180) for free accounts in April 2026.

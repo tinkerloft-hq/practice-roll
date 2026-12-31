@@ -6,7 +6,7 @@ A free stem splitter for musicians. Add a song and it comes apart into vocals, g
 
 ![The parts of a song, each with its own waveform, volume, solo and mute](docs/images/parts.png)
 
-- **Two places to split.** Online takes about a minute, with a daily limit. On a computer with a graphics card, a recent Chrome or Edge can do it there instead, with no limit, and the song never leaves the machine.
+- **Two places to split.** Online takes about two minutes, with a daily limit. On a computer with a graphics card, a recent Chrome or Edge can do it there instead, with no limit, and the song never leaves the machine.
 - **Horns and plucked strings** as parts of their own, a 30-second passage at a time (online only).
 - **Practice tools:** solo, mute, volume, loop, 50% and 75% speed at the same pitch, and up to six semitones up or down.
 - **Downloads** as M4A or WAV, one part or all of them.
