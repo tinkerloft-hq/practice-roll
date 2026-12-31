@@ -21,6 +21,24 @@
 	@revalidate not path /_app/immutable/*
 	header @revalidate Cache-Control "public, max-age=0, must-revalidate"
 
+	# Tallies of visits and splits, one log line each with nothing about who sent it. deploy/counts adds them up.
+	@count path_regexp ^/count/[a-z0-9./-]{1,120}$
+	handle @count {
+		respond 204
+	}
+	@other not path /count/*
+	log_skip @other
+	log {
+		output stdout
+		format filter {
+			request>remote_ip delete
+			request>remote_port delete
+			request>client_ip delete
+			request>headers delete
+			resp_headers delete
+		}
+	}
+
 	# The Amharic version was here until January 2027.
 	@amharic path /am /am/
 	redir @amharic / 308

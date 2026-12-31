@@ -1,0 +1,6 @@
+[Unit]
+Description=Copy new visit counts from zemaroll.tinkerloft.app
+
+[Service]
+Type=oneshot
+ExecStart=%h/practice-roll/deploy/counts pull

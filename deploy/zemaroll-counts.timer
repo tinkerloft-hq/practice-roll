@@ -1,0 +1,9 @@
+[Unit]
+Description=Copy new visit counts from zemaroll.tinkerloft.app every two minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=2min
+
+[Install]
+WantedBy=timers.target

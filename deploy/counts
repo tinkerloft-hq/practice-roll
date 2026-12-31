@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Visits and splits on zemaroll.tinkerloft.app, from the lines the site's Caddy logs for /count/*.
+#   deploy/counts pull     copy new lines from the server (a timer runs this, since a deploy clears its log)
+#   deploy/counts [days]   what happened on each of the last days, 7 unless given
+set -euo pipefail
+
+host=${ZEMAROLL_HOST:-hostinger-apps}
+store=${XDG_STATE_HOME:-$HOME/.local/state}/zemaroll-counts
+mkdir -p "$store"
+
+if [[ ${1:-} == pull ]]; then
+	new=$(mktemp)
+	trap 'rm -f "$new"' EXIT
+	ssh -o BatchMode=yes -o ConnectTimeout=20 "$host" \
+		'docker logs --since 15m practice-roll-web-web-1 2>&1' |
+		jq -rR 'fromjson? | select(.request.uri? // "" | startswith("/count/")) | "\(.ts)\t\(.request.uri[7:])"' >"$new"
+	touch "$store/lines"
+	sort -u -o "$store/lines" "$store/lines" "$new"
+	exit
+fi
+
+awk -F'\t' -v since="$(date -d "${1:-7} days ago" +%s)" \
+	'$1 >= since { print strftime("%F", $1) "\t" $2 }' "$store/lines" | sort | uniq -c

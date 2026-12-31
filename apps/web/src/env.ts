@@ -8,7 +8,5 @@ export const variables = defineEnvVars({
     description: "The splitting engine: a local address or a Hugging Face Space (owner/name)",
     schema: (value) => value || "http://127.0.0.1:7860",
   },
-  PUBLIC_POSTHOG_KEY: { public: true, schema: optional },
-  PUBLIC_POSTHOG_HOST: { public: true, schema: (value) => value || "https://us.i.posthog.com" },
   PUBLIC_SENTRY_DSN: { public: true, schema: optional },
 });
