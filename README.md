@@ -1,8 +1,8 @@
 # Zemaroll
 
-Split a song into its parts, see the notes in each one on a piano roll, and find its scale. For musicians learning songs by ear, anywhere. It lives at https://zemaroll.tinkerloft.app. `practice-roll` is its old code name, still used for the repo, packages, containers and the Hugging Face Space.
+Split a song into its parts, hear, loop, slow down or save each one, and find its scale. For musicians learning songs by ear, anywhere. It lives at https://zemaroll.tinkerloft.app. `practice-roll` is its old code name, still used for the repo, packages, containers and the Hugging Face Space.
 
-**Non-commercial.** The close split runs Meta's DeFormer, which is licensed CC BY-NC 4.0. See [docs/product.md](docs/product.md) before adding anything that makes money.
+**Non-commercial.** The close split runs Meta's DeFormer, which is licensed CC BY-NC 4.0, and the quick split runs BS-RoFormer-SW, whose weights have no stated licence. See [docs/product.md](docs/product.md) before adding anything that makes money.
 
 Built from the [Tinkerloft starter](https://github.com/tinkerloft-hq/starter).
 
@@ -30,7 +30,7 @@ cp apps/web/.env.example apps/web/.env
 bun run dev --filter @practice-roll/web --filter @practice-roll/engine
 ```
 
-Web runs on http://localhost:5173 and the engine on http://127.0.0.1:7860. The first close split downloads a 600 MB model.
+Web runs on http://localhost:5173 and the engine on http://127.0.0.1:7860. The first quick split downloads a 700 MB model and the first close split a 600 MB one.
 
 The API and mobile app aren't used yet. To run them, copy their `.env.example` files, set `DATABASE_URL` and `BETTER_AUTH_SECRET`, and run `bun run --filter @practice-roll/db db:migrate`.
 
