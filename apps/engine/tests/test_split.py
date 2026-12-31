@@ -1,4 +1,6 @@
-import torch
+import pytest
+
+torch = pytest.importorskip("torch", reason="CI installs no models")
 
 from practice_roll import split
 
