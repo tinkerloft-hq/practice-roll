@@ -80,12 +80,18 @@ export const sectionAt = (song: Song, time: number) =>
 /** Parts of a close split also hold what is left over, so either list adds up to the whole song. */
 export const partsAt = (song: Song, time: number) => sectionAt(song, time)?.parts ?? song.parts;
 
-/** One part's melody in song time. Inside a close split its cleaner notes replace the quick ones. */
+const oneVoice = new Set(["vocals", "bass"]);
+
+/**
+ * One part's notes in song time: a single line for singing and bass, every note for parts that play chords.
+ * Inside a close split its cleaner notes replace the quick ones.
+ */
 export const trackOf = (song: Song, id: string): ReadonlyArray<Note> => {
-  const line = (parts: ReadonlyArray<Part>) => parts.find((p) => p.id === id)?.notes?.line ?? [];
-  const quick = line(song.parts).filter(([start]) => !sectionAt(song, start));
+  const shown = oneVoice.has(id) ? "line" : "all";
+  const read = (parts: ReadonlyArray<Part>) => parts.find((p) => p.id === id)?.notes?.[shown] ?? [];
+  const quick = read(song.parts).filter(([start]) => !sectionAt(song, start));
   const close = song.sections.flatMap((section) =>
-    line(section.parts)
+    read(section.parts)
       .map(([start, end, ...rest]): Note => [start + section.start, end + section.start, ...rest])
       .filter(([start]) => sectionAt(song, start) === section),
   );

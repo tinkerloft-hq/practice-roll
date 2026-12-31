@@ -128,6 +128,7 @@ export const drawRoll = (
   const bars = (id: string, front: boolean) => {
     const color = of(partColor(id));
     for (const [start, end, midi, , faint] of player.tracks.get(id) ?? []) {
+      if (faint && !front) continue;
       const left = x(start);
       const length = Math.max(4, x(end) - left - 1.5);
       if (left > width || left + length < keys) continue;

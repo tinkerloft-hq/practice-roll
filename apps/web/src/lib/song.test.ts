@@ -92,6 +92,16 @@ describe("close splits", () => {
       [35, 36, 45],
     ]);
   });
+  it("show every note of a chord, but one line for singing and bass", () => {
+    const chord: Note[] = [
+      [0, 1, 60, 0.8, 0],
+      [0, 1, 64, 0.8, 0],
+    ];
+    const notes = { line: chord.slice(0, 1), all: chord };
+    const parts = ["guitar", "vocals", "bass"].map((id) => ({ id, level: -6, notes }));
+    const both = { ...song, parts, sections: [] };
+    expect(["guitar", "vocals", "bass"].map((id) => trackOf(both, id).length)).toEqual([2, 1, 1]);
+  });
   it("bring their own parts", () => {
     expect(partsAt(song, 9).map((p) => p.id)).toEqual(["vocals", "bass"]);
     expect(partsAt(song, 10).map((p) => p.id)).toEqual(["wind", "plucked", "bass"]);
