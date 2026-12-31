@@ -2,6 +2,7 @@
   import { m } from "#lib/paraglide/messages.js";
   import { fromHome, homeOf, type Scale, type Song, spell } from "#lib/song.js";
   import { tone } from "#lib/sound.js";
+  import Select from "./select.svelte";
 
   let { song, scale, onhome }: { song: Song; scale: Scale; onhome: (home: number) => void } =
     $props();
@@ -23,8 +24,8 @@
       onclick={() => void tone(pitch < home ? 72 + pitch : 60 + pitch)}>{name(pitch)}</button
     >
   {/each}
-  <select
-    class="control ml-1.5"
+  <Select
+    class="ml-1.5"
     aria-label={m.home_note()}
     value={home}
     onchange={(event) => onhome(Number(event.currentTarget.value))}
@@ -32,5 +33,5 @@
     {#each scale.notes as pitch (pitch)}
       <option value={pitch}>{m.home_is({ note: name(pitch) })}</option>
     {/each}
-  </select>
+  </Select>
 </div>

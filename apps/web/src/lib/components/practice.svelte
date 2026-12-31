@@ -107,7 +107,7 @@
           {#each [["parts", m.parts(), undefined], ["notes", m.view_notes(), m.view_notes_hint()]] as const as [name, label, hint] (name)}
             <button
               type="button"
-              class="h-8 rounded-md px-3 text-sm font-medium text-muted-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-xs"
+              class="h-8 rounded-md px-3 text-sm font-medium text-muted-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-xs dark:aria-pressed:bg-input"
               aria-pressed={view === name}
               title={hint}
               onclick={() => {

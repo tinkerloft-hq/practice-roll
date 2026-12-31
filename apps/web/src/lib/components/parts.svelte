@@ -7,6 +7,7 @@
   import { type Format, formats, savePart, saveParts } from "#lib/save.js";
   import Hear from "./hear.svelte";
   import Icon from "./icon.svelte";
+  import Select from "./select.svelte";
   import Splitting from "./splitting.svelte";
   import Volume from "./volume.svelte";
   import Wave from "./wave.svelte";
@@ -82,9 +83,13 @@
       <Button variant="outline" disabled={packing} onclick={() => void all()}>
         <Icon name="save" />{packing ? m.save_packing() : m.save_all()}
       </Button>
-      <select class="control" aria-label={m.save_format()} bind:value={format}>
+      <Select
+        class="rounded-md border bg-background shadow-xs hover:bg-muted dark:border-input dark:bg-input/30 dark:hover:bg-input/50"
+        aria-label={m.save_format()}
+        bind:value={format}
+      >
         {#each formats as name (name)}<option value={name}>{formatLabel[name]()}</option>{/each}
-      </select>
+      </Select>
     </div>
     {#if library}<Splitting {library} {player} />{/if}
   </div>

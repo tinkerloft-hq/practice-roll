@@ -150,7 +150,7 @@
         <div class="first-visit contents">
           {#if !library.adding}
             <section
-              class="grid items-end gap-x-12 gap-y-5 sm:gap-y-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]"
+              class="grid items-start gap-x-12 gap-y-5 sm:gap-y-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]"
             >
               <h1
                 class="max-w-[14ch] font-heading text-[clamp(2.5rem,7vw,4.75rem)] leading-[1.02] font-semibold tracking-[-0.03em] text-balance"
@@ -180,7 +180,7 @@
                 {m.demo_title()}
               {/if}
             </h2>
-            <div class="h-150 overflow-hidden rounded-2xl border shadow-sm">
+            <div class="h-150 overflow-hidden rounded-2xl border shadow-sm md:h-158">
               <Practice
                 song={demo}
                 address={demoAddress}
