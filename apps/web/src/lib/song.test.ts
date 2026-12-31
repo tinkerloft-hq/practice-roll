@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import demo from "./assets/demo/song.json";
 import {
   clock,
   fromHome,
@@ -116,5 +117,13 @@ describe("close splits", () => {
     expect(nextSplit(song, 12, 10)).toBe(40);
     expect(nextSplit(song, 57, 10)).toBe(50);
     expect(nextSplit({ ...song, duration: 40 }, 12, 10)).toBeNull();
+  });
+  it("show notes for every pitched part of the demo song", () => {
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- written by the engine, like any split
+    const parts = demo.parts as unknown as ReadonlyArray<Part>;
+    const pitched = parts.flatMap(({ id, notes }) => (notes ? [id] : []));
+    const shown = { ...song, parts, sections: [] };
+    expect(pitched).toEqual(["wind", "piano", "bass"]);
+    expect(pitched.filter((id) => trackOf(shown, id).length === 0)).toEqual([]);
   });
 });
